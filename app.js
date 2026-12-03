@@ -574,12 +574,6 @@ async function capture(clear) {
 }
 async function busy(btn, fn) { btn.disabled = true; const t = btn.textContent; btn.textContent = '만드는 중…'; try { await fn(); } catch (e) { console.error(e); toast('내보내기에 실패했습니다'); } finally { btn.disabled = false; btn.textContent = t; } }
 $('#b-png').onclick = e => busy(e.currentTarget, async () => { const c = await capture(true); const b = await new Promise(r => c.toBlob(r, 'image/png')); await save(fname('png'), b); });
-$('#b-pdf').onclick = e => busy(e.currentTarget, async () => {
-  const c = await capture();
-  const pdf = new jspdf.jsPDF({ unit: 'mm', format: [323, 470], orientation: 'portrait' });
-  pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 323, 470);
-  await save(fname('pdf'), pdf.output('blob'));
-});
 let framed = true; try { framed = window.self !== window.top; } catch (e) {}
 if (!framed) $('#b-print').hidden = false;
 $('#b-print').onclick = () => window.print();
