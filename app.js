@@ -440,7 +440,7 @@ function syncFields(except) {
 let timer, composing = false;
 function schedule(now) { clearTimeout(timer); timer = setTimeout(render, now ? 0 : 120); }
 document.addEventListener('compositionstart', () => { composing = true; });
-document.addEventListener('compositionend', () => { composing = false; });
+document.addEventListener('compositionend', e => { composing = false; if (e.target.isContentEditable && e.target.dataset.k) onPageInput(e.target); });
 
 // 패널·본문 창 입력
 document.addEventListener('input', e => {
@@ -461,6 +461,15 @@ document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && 
 let dirty = false;
 function onPageInput(t) {
   const k = t.dataset.k;
+  // 지면에서 친 곧은 따옴표도 바로 둥근 따옴표로 (글자 수가 같아서 커서 위치 그대로)
+  if (!composing && /['"]/.test(t.textContent)) {
+    const sel = getSelection(); let off = null;
+    if (sel.rangeCount && t.contains(sel.anchorNode)) {
+      const r = document.createRange(); r.selectNodeContents(t); r.setEnd(sel.anchorNode, sel.anchorOffset); off = r.toString().length;
+    }
+    t.textContent = sq(t.textContent);
+    if (off != null && t.firstChild) { const r = document.createRange(); r.setStart(t.firstChild, Math.min(off, t.firstChild.length)); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); }
+  }
   let v = t.textContent.replace(/\n/g, ' ');
   if (/\.e$/.test(k)) v = v.replace(/@/g, '');
   set(k, sq(v)); dirty = true;
