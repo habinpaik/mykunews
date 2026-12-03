@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고대신문 1면 편집기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/*
+VOICE: 편집국 작업 도구. 조용하고 정확하게.
+IDEA: 인디자인 대지 위에 놓인 실제 1면 + 오른쪽 조판 패널.
+PICTURE: 실제 크기 비율의 1면 미리보기가 화면의 주인공.
+COLOUR and TYPE: 회색 대지, 흰 신문, 고대 크림슨 한 색. UI는 Noto Sans KR, 지면은 조선일보체.
+LAYOUT: 왼쪽 지면(화면 맞춤), 오른쪽 380px 패널. 900px 아래에서는 위아래로.
+*/
+@font-face{font-family:CKg;src:url(fonts/ChosunKg.woff2) format("woff2");font-display:block}
+@font-face{font-family:CKm;src:url(fonts/ChosunKm.woff2) format("woff2");font-display:block}
+@font-face{font-family:CNm;src:url(fonts/ChosunNm.woff2) format("woff2");font-display:block}
+@font-face{font-family:PR;font-weight:400;src:url(fonts/Pretendard-Regular.woff2) format("woff2");font-display:block}
+@font-face{font-family:PR;font-weight:600;src:url(fonts/Pretendard-SemiBold.woff2) format("woff2");font-display:block}
+:root{color-scheme:light dark;--desk:light-dark(#d6d6d3,#26272a);--panel:light-dark(#ffffff,#18191b);--ink:light-dark(#1d1d1f,#ececec);--mute:light-dark(#6b6b70,#9a9aa0);--line:light-dark(#e2e2e0,#33343a);--field:light-dark(#f6f6f4,#222327);--crim:#8b0029;--warn:#c4002b;--ok:light-dark(#2f6b3a,#7fc28a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:12px/1.45 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100vh}
+.desk{position:relative;overflow:auto;padding:24px}
+.desk .wrap{margin:0 auto}
+#page{transform-origin:0 0}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:0 0 40px}
+.bar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 12px}
+.bar h1{font-size:14px;margin:0 0 8px;font-weight:700}
+.lays{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.lays button{font:500 12px/1.2 "Noto Sans KR",sans-serif;padding:4px 2px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:0;cursor:pointer}
+.lays button[aria-pressed=true]{background:var(--crim);border-color:var(--crim);color:#fff}
+.lays svg{display:block;margin:0 auto 2px;width:16px;height:23px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:8px 12px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+details[open] summary::after{transform:rotate(225deg)}
+.sec{padding:0 12px 10px;display:grid;gap:6px}
+label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+input,textarea,select{font:12px/1.45 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:0;padding:3px 6px;width:100%}
+textarea{resize:vertical;min-height:160px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--crim);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.row3{display:grid;grid-template-columns:64px minmax(0,1fr) 52px;gap:6px;align-items:end}
+.hint{font-size:12px;color:var(--mute);margin:0}
+.f{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px;align-items:center}
+.f>span{color:var(--mute);font-size:12px}
+.f:has(.stack)>span,.f:has(textarea)>span{align-self:start;padding-top:4px}
+.stack{display:grid;gap:3px}
+.statrow,.ind{margin-left:70px}.statrow{margin-top:-2px}.statrow .stat{display:inline-block}.stat[hidden]{display:none!important}
+.em{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}.em>span{color:var(--ink)}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 38px;align-items:center;gap:6px}
+.rng output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;border:0;padding:0;height:18px;cursor:pointer;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--crim) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:16px;margin-top:-7px;background:var(--crim);border:0;border-radius:0}
+input[type=range]::-moz-range-track{height:2px;background:linear-gradient(to right,var(--crim) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-thumb{width:8px;height:16px;background:var(--crim);border:0;border-radius:0}
+input[type=range]:focus{outline:none}input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--ink);outline-offset:1px}
+label.v{display:grid;gap:2px}
+.stat{font-size:12px;font-weight:500;padding:0 5px;border-radius:0;background:var(--field);color:var(--mute);white-space:nowrap}
+.stat.over{background:var(--warn);color:#fff}
+.stat.ok{color:var(--ok)}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink)}
+.chk input{width:14px;height:14px}
+.btns{display:flex;flex-wrap:wrap;gap:4px}
+.btn{font:500 12px/1.45 "Noto Sans KR",sans-serif;padding:3px 8px;border-radius:0;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--crim);border-color:var(--crim);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.zoombar{position:fixed;left:12px;bottom:12px;z-index:6;display:flex;background:var(--panel);border:1px solid var(--line)}
+.zoombar button{font:500 12px/1 "Noto Sans KR",sans-serif;color:var(--ink);background:none;border:0;border-right:1px solid var(--line);padding:6px 10px;cursor:pointer;min-width:30px}
+.zoombar button:last-child{border-right:0}
+#z-fit{min-width:52px;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:6px 10px;border-radius:0;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--mute)}
+.only-grad,.no-grad,.only-two,.only-one,.only-s5,.only-s1{display:none!important}
+body[data-l=grad] .only-grad,body:not([data-l=grad]) .no-grad{display:grid!important}
+body[data-l=two] .only-two,body:not([data-l=two]) .only-one,body[data-l=r2] .only-s5,body[data-l=r3] .only-s5,body[data-l=b3] .only-s1,body[data-l=two] .only-s1{display:grid!important}
+body:not([data-l=grad]) details.no-grad,body[data-l=grad] details.only-grad{display:block!important}
+
+/* ===== 지면 ===== */
+#page{position:relative;width:323mm;height:470mm;background:#fff;color:#231f20;overflow:hidden;box-shadow:0 2px 18px rgba(0,0,0,.25)}
+#page *{box-sizing:content-box}
+.a{position:absolute;margin:0;white-space:nowrap}
+.kg{font-family:CKg,sans-serif}.km{font-family:CKm,serif}.nm{font-family:CNm,serif}.sg{font-family:PR,sans-serif;font-weight:400}.ps{font-family:PR,sans-serif;font-weight:600}
+.rule{position:absolute;height:0;border-top-style:solid}
+.flow{position:absolute;overflow:hidden;cursor:text;font-family:CNm,serif;font-size:10.8pt;line-height:5.6mm;letter-spacing:var(--ls,-0.03em);text-align:justify;word-break:break-all;line-break:strict;white-space:normal}
+.flow p{margin:0;text-indent:3mm}
+.flow p.c{text-indent:0}
+.flow p.split{text-align-last:justify}
+.flow h4{margin:5.6mm 0 0;font:inherit;font-family:PR,sans-serif;font-weight:600;text-indent:0;letter-spacing:-0.02em}
+.flow h4:first-child{margin-top:0}
+.ph{position:absolute;overflow:hidden;background:#e4e4e2;cursor:pointer}
+.ph img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.ph.has{cursor:grab}.ph.has:active{cursor:grabbing}
+.ph .empty{position:absolute;inset:0;display:grid;place-items:center;font:500 4mm "Noto Sans KR",sans-serif;color:#8a8a88;text-align:center;white-space:normal}
+.cap{position:absolute;white-space:normal;font-family:PR,sans-serif;font-weight:400;font-size:9.2pt;line-height:5.6mm;letter-spacing:-0.02em;text-align:justify;overflow:hidden}
+.cap .kgb{font-weight:600;font-size:10pt;line-height:1}
+.cap .cr{float:right;margin-left:2mm}
+.by{position:absolute;text-align:right;font-family:PR,sans-serif;font-weight:400;font-size:9.2pt;line-height:5.6mm;letter-spacing:-0.02em;white-space:nowrap}
+.jmp{position:absolute;text-align:right;font-family:CKg,sans-serif;font-size:8pt;line-height:5.6mm;letter-spacing:-0.02em;white-space:nowrap}
+.chev{display:inline-block;width:2.5mm;height:2.3mm;margin-right:.5mm;vertical-align:-.1mm}
+.ad{position:absolute;overflow:hidden;background:#efefed;display:grid;place-items:center}
+.ad img{width:100%;height:100%;object-fit:cover;display:block}
+.ad .empty{font:500 5mm "Noto Sans KR",sans-serif;color:#9a9a98;text-align:center;line-height:1.6}
+.hit{cursor:text}
+[contenteditable]{outline:none;cursor:text}
+[contenteditable]:focus{background:rgba(0,154,205,.12);box-shadow:0 0 0 .4mm rgba(0,154,205,.6)}
+span[contenteditable]:empty{display:inline-block;min-width:5mm;background:rgba(139,0,41,.08)}
+#pop{position:fixed;z-index:15;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:0;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:8px;display:grid;gap:6px}
+#pop[hidden]{display:none}
+#pop header{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+#pop header .stat{margin-left:auto}
+#pop textarea{min-height:260px}
+#pop .x{border:0;background:none;color:var(--mute);font-size:18px;line-height:1;width:24px;height:24px;padding:0;cursor:pointer}
+.hit:not(.flow):hover{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.6mm}
+#page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.6mm}
+.over-x{outline:.5mm solid var(--warn)!important;outline-offset:.6mm}
+.mark{position:absolute;width:3.2mm;height:3.2mm;background:var(--warn);color:#fff;font:700 3mm/3.2mm sans-serif;text-align:center}
+body.exp .hit:hover,body.exp .over-x,body.exp .flow{outline:none!important}
+body.exp [contenteditable]{background:none!important;box-shadow:none!important}
+body.exp .mark,body.exp .ph .empty{display:none}
+body.exp .ph:not(.has){background:transparent}
+.ph.house{cursor:pointer}
+.ph.house:hover::after{content:"클릭해서 광고 바꾸기";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:600 6mm "Noto Sans KR",sans-serif}
+body.exp .ph.house::after{display:none}
+body.clear #page{background:transparent;box-shadow:none}
+
+@media (max-width:600px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .desk{height:auto;padding:12px}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+}
+@media print{
+  @page{size:323mm 470mm;margin:0}
+  html,body{background:#fff;overflow:visible;height:auto}
+  .panel,.toast,.mark,.zoombar{display:none!important}
+  .app{display:block;height:auto}.desk{padding:0;overflow:visible}
+  .desk .wrap{transform:none!important;width:auto!important;height:auto!important}
+  #page{box-shadow:none;transform:none!important}
+  .hit:hover,.over-x{outline:none!important}
+  .ph .empty{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-l="r3">
+<div class="app">
+  <main class="desk" id="desk" aria-label="1면 미리보기">
+    <div class="loading" id="loading">글꼴 불러오는 중…</div>
+    <div class="wrap" id="wrap"><div id="page"></div></div>
+    <div class="zoombar" role="group" aria-label="지면 확대"><button type="button" id="z-out" aria-label="축소">−</button><button type="button" id="z-fit">맞춤</button><button type="button" id="z-in" aria-label="확대">+</button></div>
+  </main>
+  <aside class="panel" aria-label="편집 패널">
+    <div class="bar">
+      <h1>고대신문 1면 편집기</h1>
+      <div class="lays" id="lays" role="group" aria-label="레이아웃"></div>
+    </div>
+
+    <details class="no-grad">
+      <summary>면안내</summary>
+      <div class="sec" id="navf"></div>
+    </details>
+
+    <details open>
+      <summary>탑기사</summary>
+      <div class="sec">
+        <div class="f only-one"><span>제목</span><input data-k="top" aria-label="제목"></div>
+        <div class="f only-two"><span>제목</span><div class="stack"><input data-k="top2.0" aria-label="제목 1행" placeholder="1행"><input data-k="top2.1" aria-label="제목 2행" placeholder="2행"></div></div>
+        <div class="f"><span>부제</span><div class="stack"><input data-k="sub.0" aria-label="부제 1행" placeholder="1행"><input data-k="sub.1" aria-label="부제 2행" placeholder="2행"><input data-k="sub.2" aria-label="부제 3행" placeholder="3행"></div></div>
+        <div class="f"><span>본문</span><textarea data-k="body" aria-label="본문"></textarea></div>
+        <div class="statrow"><span class="stat" id="st-main"></span></div>
+        <p class="hint ind">줄을 바꾸면 새 문단. 줄 앞에 # 을 붙이면 중간제목. 지면의 글자는 눌러서 바로 고칠 수 있습니다.</p>
+        <div class="f"><span>기자 이름</span><input data-k="by.n" aria-label="기자 이름"></div>
+        <div class="f"><span>이메일</span><div class="em"><input data-k="by.e" aria-label="이메일 아이디"><span>@</span></div></div>
+      </div>
+    </details>
+
+    <details open>
+      <summary>사진</summary>
+      <div class="sec" id="pf-p1"></div>
+    </details>
+
+    <details class="only-grad" open id="d-p2">
+      <summary>오른쪽 사진</summary>
+      <div class="sec" id="pf-p2"></div>
+    </details>
+
+    <details class="no-grad">
+      <summary>사이드 기사</summary>
+      <div class="sec">
+        <div class="f only-s5"><span>제목</span><div class="stack"><input data-k="side.t.0" aria-label="제목 1행" placeholder="1행"><input data-k="side.t.1" aria-label="제목 2행" placeholder="2행"></div></div>
+        <div class="f only-s1"><span>제목</span><input data-k="side.one" aria-label="제목"></div>
+        <div class="f only-two"><span>부제</span><div class="stack"><input data-k="side.sub.0" aria-label="부제 1행" placeholder="1행"><input data-k="side.sub.1" aria-label="부제 2행" placeholder="2행"><input data-k="side.sub.2" aria-label="부제 3행" placeholder="3행"></div></div>
+        <div class="f"><span>본문</span><textarea data-k="side.body" aria-label="본문"></textarea></div>
+        <div class="statrow"><span class="stat" id="st-side"></span></div>
+        <div class="f"><span>기자 이름</span><input data-k="side.by.n" aria-label="기자 이름"></div>
+        <div class="f"><span>이메일</span><div class="em"><input data-k="side.by.e" aria-label="이메일 아이디"><span>@</span></div></div>
+      </div>
+    </details>
+
+    <details class="no-grad" open>
+      <summary>광고</summary>
+      <div class="sec">
+        <div class="btns"><button class="btn" type="button" data-pick="ad">광고 바꾸기</button><button class="btn" type="button" data-center="ad">가운데 맞춤</button><button class="btn" type="button" data-adreset="1">기본으로 되돌리기</button></div>
+        <p class="hint">299 × 125 mm. 지면의 광고를 눌러도 바꿀 수 있습니다. 기본으로 되돌리면 고대신문 광고가 들어갑니다.</p>
+      </div>
+    </details>
+
+    <details open>
+      <summary>내보내기</summary>
+      <div class="sec">
+        <div class="btns">
+          <button class="btn pri" id="b-png">PNG 저장</button>
+          <button class="btn" id="b-pdf">PDF 저장</button>
+          <button class="btn" id="b-print" hidden>인쇄용 PDF</button>
+        </div>
+        <p class="hint" id="exp-hint">PNG·PDF는 약 240dpi 이미지로 저장됩니다.</p>
+      </div>
+    </details>
+
+    <details open>
+      <summary>초기화</summary>
+      <div class="sec">
+        <div class="btns"><button class="btn" id="b-reset">예시로 되돌리기</button></div>
+      </div>
+    </details>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" accept="image/*" id="imgpick" hidden>
+<div id="pop" hidden role="dialog" aria-label="본문 편집"><header><span id="pop-t">본문</span><span class="stat" id="pop-st"></span><button class="x" id="pop-x" aria-label="닫기">×</button></header><textarea id="pop-ta"></textarea><p class="hint">줄을 바꾸면 새 문단. 줄 앞에 # 을 붙이면 중간제목.</p></div>
+<script src="assets.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
