@@ -5,6 +5,9 @@ const PX = 96 / 25.4;                 // 1mm = px
 const COL = [12, 72.6, 133.2, 193.8, 254.4], CW = 56.6, LH = 5.6;
 const INK = '#231f20', CRIM = '#8b0029', BLUE = '#009acd', GREY = '#bfc1c2';
 const AD_BOX = { x: 12, y: 327.4, w: 299, h: 125 };
+// 종이 크기: 원래 판형(323×470mm)에서 내용 바깥 흰 여백만 4mm 남기고 깎음 → 307×449mm
+const SHEET = { x: 8, y: 7.5, w: 307, h: 449 };
+const KICK = '오늘 제120회 학위수여식';
 const DATE = '2027-02-25', NO = '〈호 외〉';   // 호수 대신 호외
 const AD_HOUSE = 'ad/kunews_ad.jpg';                  // 고대신문 기본 광고 이미지(data URL 또는 파일 경로)
 const NAV_S = ['보도', '특집', '대학', '사회', '문화', '사람들'], NAV_P = ['2', '5', '8', '14', '17', '20'];   // 섹션·면 고정
@@ -69,7 +72,6 @@ const SAMPLE = {
   nav: ['전공생 우선 수강신청 갈등', '졸업생 인터뷰', '융합학과 총체적 부실', '젊은 노숙인 증가', '재벌 셀럽화 현상', '임진모 음악평론가'],
   top: '‘값싼 한 끼’ 원해도 문 닫힌 학생식당뿐',
   top2: ['‘값싼 한 끼’ 원해도', '문 닫힌 학생식당뿐'],
-  kick: '오늘 제120회 학위수여식',
   sub: ['재료·인건비 상승 부담이 원인', '가성비 장점 뚜렷한 학생식당', '학교 “임대료 동결·면제로 지원”'],
   body: BODY_SAMPLE.r3,
   by: { n: '이승은·현지민', e: 'press' }, jump: { on: true, p: '2' },
@@ -121,6 +123,7 @@ let saveT;
 /* ---------- 도우미 ---------- */
 const $ = s => document.querySelector(s);
 const page = $('#page');
+const sheet = document.createElement('div'); sheet.id = 'sheet'; page.appendChild(sheet);
 const get = (p) => p.split('.').reduce((o, k) => o == null ? o : o[k], S);
 const set = (p, v) => { const ks = p.split('.'); const last = ks.pop(); const o = ks.reduce((o, k) => o[k], S); o[last] = v; };
 const off = (pt, lh, asc = 0.86) => (lh - pt * PT) / 2 + asc * pt * PT;   // 줄 상자 위 → 기준선
@@ -138,7 +141,7 @@ function sq(t) {
   return String(t).replace(/(^|[\s(\[{<〈《「『‘“·…—–-])"/g, '$1“').replace(/"/g, '”')
                   .replace(/(^|[\s(\[{<〈《「『‘“·…—–-])'/g, '$1‘').replace(/'/g, '’');
 }
-function put(e, x, y, w, h) { e.style.left = mm(x); e.style.top = mm(y); if (w != null) e.style.width = mm(w); if (h != null) e.style.height = mm(h); page.appendChild(e); return e; }
+function put(e, x, y, w, h) { e.style.left = mm(x); e.style.top = mm(y); if (w != null) e.style.width = mm(w); if (h != null) e.style.height = mm(h); sheet.appendChild(e); return e; }
 function rule(x0, x1, y, wpt, color, style) {
   const r = el('div', 'rule', { borderTopWidth: wpt + 'pt', borderTopColor: color || INK, borderTopStyle: style || 'solid' });
   return put(r, x0, y - wpt * PT / 2, x1 - x0);
@@ -168,7 +171,7 @@ function svgAt(key) {
   const [vb, body] = SVG[key]; const [vx, vy, vw, vh] = vb.split(' ').map(Number);
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('viewBox', vb); s.style.cssText = `position:absolute;left:${vx}mm;top:${vy}mm;width:${vw}mm;height:${vh}mm`;
-  s.innerHTML = body; page.appendChild(s); return s;
+  s.innerHTML = body; sheet.appendChild(s); return s;
 }
 const hit = (e, f) => { e.classList.add('hit'); if (f) e.dataset.f = f; return e; };
 // 제목 등 한 줄: 기본 장평 base(탑 헤드 105%)로 쓰고, 칸보다 길면 넘치지 않을 만큼 장평을 줄인다
@@ -318,12 +321,12 @@ function render() {
   if (composing) { schedule(); return; }
   const L = LAY[S.layout];
   document.body.dataset.l = S.layout;
-  page.textContent = '';
+  sheet.textContent = '';
   header(L);
   if (L.top) title(S.top, 'top', L.top.x, L.top.b, 38.5, L.top.w, 'kg', 1.05);
   if (L.top2) L.top2.b.forEach((b, i) => title(S.top2[i], 'top2.' + i, L.top2.x, b, 38.5, L.top2.w, 'kg', 1.05));
   // 부제 위 한 줄(굵은고딕) + 부제 세 줄
-  fitX(ed(line(S.kick || '', 'kg', 12, L.sub, 12.5, CW, { letterSpacing: '-0.03em' }), 'kick', '1'));
+  fitX(line(KICK, 'kg', 12, L.sub, 12.5, CW, { letterSpacing: '-0.03em' }));   // 고정 문구, 고칠 수 없음
   subhead(12, L.sub + 7.6, 'sub');
   stat.p1 = photo('p1', L.p1);
   stat.p2 = L.p2 ? photo('p2', L.p2) : null;
@@ -362,9 +365,9 @@ function showStats() {
 /* ---------- 화면 맞춤 ---------- */
 const wrap = $('#wrap'), desk = $('#desk');
 let zoom = null;                        // null = 화면 맞춤
-const fitK = () => Math.min(1, (desk.clientWidth - 48) / (323 * PX));
+const fitK = () => Math.min(1, (desk.clientWidth - 48) / (SHEET.w * PX));
 function fit() {
-  const pw = 323 * PX, ph = 470 * PX, k = zoom ?? fitK();
+  const pw = SHEET.w * PX, ph = SHEET.h * PX, k = zoom ?? fitK();
   page.style.transform = `scale(${k})`; wrap.style.width = pw * k + 'px'; wrap.style.height = ph * k + 'px';
   const z = document.getElementById('z-fit'); if (z) z.textContent = zoom == null ? '맞춤' : Math.round(k * 100) + '%';
 }
@@ -569,7 +572,7 @@ async function capture(clear) {
   document.body.classList.add('exp'); document.body.classList.toggle('clear', !!clear);
   try {
     if (!fontCSS) fontCSS = await htmlToImage.getFontEmbedCSS(page);
-    return await htmlToImage.toCanvas(page, { pixelRatio: 2.5, fontEmbedCSS: fontCSS, backgroundColor: clear ? undefined : '#ffffff', cacheBust: false, width: 323 * PX, height: 470 * PX, style: { transform: 'none' } });
+    return await htmlToImage.toCanvas(page, { pixelRatio: 2.5, fontEmbedCSS: fontCSS, backgroundColor: clear ? undefined : '#ffffff', cacheBust: false, width: SHEET.w * PX, height: SHEET.h * PX, style: { transform: 'none' } });
   } finally { document.body.classList.remove('exp', 'clear'); }
 }
 async function busy(btn, fn) { btn.disabled = true; const t = btn.textContent; btn.textContent = '만드는 중…'; try { await fn(); } catch (e) { console.error(e); toast('내보내기에 실패했습니다'); } finally { btn.disabled = false; btn.textContent = t; } }

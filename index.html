@@ -97,8 +97,9 @@ body[data-l=two] .only-two,body:not([data-l=two]) .only-one,body[data-l=r2] .onl
 body:not([data-l=grad]) details.no-grad,body[data-l=grad] details.only-grad{display:block!important}
 
 /* ===== 지면 ===== */
-#page{position:relative;width:323mm;height:470mm;background:#fff;color:#231f20;overflow:hidden;box-shadow:0 2px 18px rgba(0,0,0,.25)}
+#page{position:relative;width:307mm;height:449mm;background:#fff;color:#231f20;overflow:hidden;box-shadow:0 2px 18px rgba(0,0,0,.25)}
 #page *{box-sizing:content-box}
+#sheet{position:absolute;left:-8mm;top:-7.5mm;width:323mm;height:470mm}
 .a{position:absolute;margin:0;white-space:nowrap}
 .kg{font-family:CKg,sans-serif}.km{font-family:CKm,serif}.nm{font-family:CNm,serif}.sg{font-family:PR,sans-serif;font-weight:400}.ps{font-family:PR,sans-serif;font-weight:600}
 .rule{position:absolute;height:0;border-top-style:solid}
@@ -153,7 +154,7 @@ body.clear #page{background:transparent;box-shadow:none}
   .panel{border-left:0;border-top:1px solid var(--line)}
 }
 @media print{
-  @page{size:323mm 470mm;margin:0}
+  @page{size:307mm 449mm;margin:0}
   html,body{background:#fff;overflow:visible;height:auto}
   .panel,.toast,.mark,.zoombar,.divider,.modal{display:none!important}
   .app{display:block;height:auto}.desk{padding:0;overflow:visible}
@@ -189,7 +190,7 @@ body.clear #page{background:transparent;box-shadow:none}
       <div class="sec">
         <div class="f only-one"><span>제목</span><input data-k="top" aria-label="제목"></div>
         <div class="f only-two"><span>제목</span><div class="stack"><input data-k="top2.0" aria-label="제목 1행" placeholder="1행"><input data-k="top2.1" aria-label="제목 2행" placeholder="2행"></div></div>
-        <div class="f"><span>부제</span><div class="stack"><input data-k="kick" aria-label="부제 윗줄 (굵은고딕)" placeholder="윗줄 (굵은고딕)"><input data-k="sub.0" aria-label="부제 1행" placeholder="1행"><input data-k="sub.1" aria-label="부제 2행" placeholder="2행"><input data-k="sub.2" aria-label="부제 3행" placeholder="3행"></div></div>
+        <div class="f"><span>부제</span><div class="stack"><input data-k="sub.0" aria-label="부제 1행" placeholder="1행"><input data-k="sub.1" aria-label="부제 2행" placeholder="2행"><input data-k="sub.2" aria-label="부제 3행" placeholder="3행"></div></div>
         <div class="f"><span>본문</span><textarea data-k="body" aria-label="본문"></textarea></div>
         <div class="statrow"><span class="stat" id="st-main"></span></div>
         <p class="hint ind">줄 앞에 #을 붙이면 부제로 표시됩니다.</p>
