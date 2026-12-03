@@ -25,9 +25,9 @@ LAYOUT: 왼쪽 지면(화면 맞춤), 오른쪽 380px 패널. 900px 아래에서
 html,body{height:100%}
 body{margin:0;background:var(--desk);color:var(--ink);font:12px/1.45 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 1px var(--pw,320px);height:100vh}
-.split{position:relative;z-index:7;cursor:col-resize;background:var(--line);touch-action:none}
-.split::before{content:"";position:absolute;top:0;bottom:0;left:-5px;right:-5px}
-.split:hover,.split.on,.split:focus-visible{background:var(--crim);outline:none}
+.divider{position:relative;z-index:7;cursor:col-resize;background:var(--line);touch-action:none}
+.divider::before{content:"";position:absolute;top:0;bottom:0;left:-5px;right:-5px}
+.divider:hover,.divider.on,.divider:focus-visible{background:var(--crim);outline:none}
 .reset{padding-top:12px}
 .modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);display:grid;place-items:center}
 .modal[hidden]{display:none}
@@ -146,14 +146,14 @@ body.clear #page{background:transparent;box-shadow:none}
 @media (max-width:600px){
   body{overflow:auto}
   .app{grid-template-columns:1fr;height:auto}
-  .split{display:none}
+  .divider{display:none}
   .desk{height:auto;padding:12px}
   .panel{border-left:0;border-top:1px solid var(--line)}
 }
 @media print{
   @page{size:323mm 470mm;margin:0}
   html,body{background:#fff;overflow:visible;height:auto}
-  .panel,.toast,.mark,.zoombar,.split,.modal{display:none!important}
+  .panel,.toast,.mark,.zoombar,.divider,.modal{display:none!important}
   .app{display:block;height:auto}.desk{padding:0;overflow:visible}
   .desk .wrap{transform:none!important;width:auto!important;height:auto!important}
   #page{box-shadow:none;transform:none!important}
@@ -170,7 +170,7 @@ body.clear #page{background:transparent;box-shadow:none}
     <div class="wrap" id="wrap"><div id="page"></div></div>
     <div class="zoombar" role="group" aria-label="지면 확대"><button type="button" id="z-out" aria-label="축소">−</button><button type="button" id="z-fit">맞춤</button><button type="button" id="z-in" aria-label="확대">+</button></div>
   </main>
-  <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="편집기 폭 조절" tabindex="0"></div>
+  <div class="divider" id="split" role="separator" aria-orientation="vertical" aria-label="편집기 폭 조절" tabindex="0"></div>
   <aside class="panel" aria-label="편집 패널">
     <div class="bar">
       <h1>고대신문 1면 편집기</h1>
