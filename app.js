@@ -5,8 +5,9 @@ const PX = 96 / 25.4;                 // 1mm = px
 const COL = [12, 72.6, 133.2, 193.8, 254.4], CW = 56.6, LH = 5.6;
 const INK = '#231f20', CRIM = '#8b0029', BLUE = '#009acd', GREY = '#bfc1c2';
 const AD_BOX = { x: 12, y: 327.4, w: 299, h: 125 };
-// 종이 크기: 원래 판형(323×470mm)에서 내용 바깥 흰 여백만 4mm 남기고 깎음 → 307×449mm
-const SHEET = { x: 8, y: 7.5, w: 307, h: 449 };
+// 종이 크기: 원래 판형(323×470mm)에서 흰 여백을 깎되 A3 비율(297:420)을 지킴
+// 위아래 4mm 남기고 높이 449mm → 너비 449×297/420 = 317.5mm (좌우 여백 약 9mm). A3로 인쇄하면 93.5% 축소
+const SHEET = { x: 2.75, y: 7.5, w: 317.5, h: 449 };
 const KICK = '오늘 제120회 학위수여식';
 const DATE = '2027-02-25', NO = '〈호 외〉';   // 호수 대신 호외
 const AD_HOUSE = 'ad/kunews_ad.jpg';                  // 고대신문 기본 광고 이미지(data URL 또는 파일 경로)
@@ -124,6 +125,9 @@ let saveT;
 const $ = s => document.querySelector(s);
 const page = $('#page');
 const sheet = document.createElement('div'); sheet.id = 'sheet'; page.appendChild(sheet);
+page.style.width = SHEET.w + 'mm'; page.style.height = SHEET.h + 'mm';
+sheet.style.left = -SHEET.x + 'mm'; sheet.style.top = -SHEET.y + 'mm';
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `@media print{@page{size:${SHEET.w}mm ${SHEET.h}mm;margin:0}}` }));
 const get = (p) => p.split('.').reduce((o, k) => o == null ? o : o[k], S);
 const set = (p, v) => { const ks = p.split('.'); const last = ks.pop(); const o = ks.reduce((o, k) => o[k], S); o[last] = v; };
 const off = (pt, lh, asc = 0.86) => (lh - pt * PT) / 2 + asc * pt * PT;   // 줄 상자 위 → 기준선
@@ -287,12 +291,13 @@ function flowArticle(frames, text, grid, opt) {
     hit(put(f, COL[c], grid + LH * k0 - off(10.8, LH, 0.87), CW, n * LH), opt.f);
     const H = n * LH * PX;
     const fits = () => f.scrollHeight <= H + 1.5;
+    let headPushed = false;
     while (q.length) {
       const p = q[0];
       const e = el(p.h ? 'h4' : 'p', p.c ? 'c' : '', null, p.t);
       f.appendChild(e);
       if (fits()) { q.shift(); continue; }
-      if (p.h) { f.removeChild(e); break; }
+      if (p.h) { f.removeChild(e); headPushed = true; break; }   // 중간제목이 단 맨 아래에 안 들어가면 다음 단으로
       let lo = 0, hi = p.t.length;
       while (lo < hi) { const mid = (lo + hi + 1) >> 1; e.textContent = p.t.slice(0, mid); if (fits()) lo = mid; else hi = mid - 1; }
       while (lo > 0 && '“‘(「『[〈《'.includes(p.t[lo - 1])) lo--;          // 여는 따옴표는 줄 끝에 남기지 않음
@@ -303,7 +308,8 @@ function flowArticle(frames, text, grid, opt) {
       break;
     }
     const lc = f.lastElementChild;
-    used += lc ? Math.round((lc.offsetTop + lc.offsetHeight) / (LH * PX)) : 0;
+    const fl = lc ? Math.round((lc.offsetTop + lc.offsetHeight) / (LH * PX)) : 0;
+    used += headPushed && n - fl <= 1 ? n : fl;   // 그때 남는 한 줄은 중간제목 위 빈 줄 몫이라 '남음'으로 세지 않음
   });
   const rest = q.reduce((a, p) => a + p.t.length, 0);
   if (rest) page.querySelectorAll(`.flow[data-f=${opt.f}]`).forEach(f => f.classList.add('over-x'));   // 넘치면 기사 전체 단에 빨간 테두리

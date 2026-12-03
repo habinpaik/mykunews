@@ -97,9 +97,9 @@ body[data-l=two] .only-two,body:not([data-l=two]) .only-one,body[data-l=r2] .onl
 body:not([data-l=grad]) details.no-grad,body[data-l=grad] details.only-grad{display:block!important}
 
 /* ===== 지면 ===== */
-#page{position:relative;width:307mm;height:449mm;background:#fff;color:#231f20;overflow:hidden;box-shadow:0 2px 18px rgba(0,0,0,.25)}
+#page{position:relative;background:#fff;color:#231f20;overflow:hidden;box-shadow:0 2px 18px rgba(0,0,0,.25)}
 #page *{box-sizing:content-box}
-#sheet{position:absolute;left:-8mm;top:-7.5mm;width:323mm;height:470mm}
+#sheet{position:absolute;width:323mm;height:470mm}
 .a{position:absolute;margin:0;white-space:nowrap}
 .kg{font-family:CKg,sans-serif}.km{font-family:CKm,serif}.nm{font-family:CNm,serif}.sg{font-family:PR,sans-serif;font-weight:400}.ps{font-family:PR,sans-serif;font-weight:600}
 .rule{position:absolute;height:0;border-top-style:solid}
@@ -154,7 +154,6 @@ body.clear #page{background:transparent;box-shadow:none}
   .panel{border-left:0;border-top:1px solid var(--line)}
 }
 @media print{
-  @page{size:307mm 449mm;margin:0}
   html,body{background:#fff;overflow:visible;height:auto}
   .panel,.toast,.mark,.zoombar,.divider,.modal{display:none!important}
   .app{display:block;height:auto}.desk{padding:0;overflow:visible}
