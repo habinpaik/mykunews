@@ -15,8 +15,6 @@ COLOUR and TYPE: 회색 대지, 흰 신문, 고대 크림슨 한 색. UI는 Noto
 LAYOUT: 왼쪽 지면(화면 맞춤), 오른쪽 380px 패널. 900px 아래에서는 위아래로.
 */
 @font-face{font-family:CKg;src:url(fonts/ChosunKg.woff2) format("woff2");font-display:block}
-/* 조선굵은고딕의 작은따옴표·큰따옴표 모양이 어색해서 따옴표만 Pretendard ExtraBold로 */
-@font-face{font-family:CKgQ;src:url(fonts/Pretendard-ExtraBold.woff2) format("woff2");unicode-range:U+2018-201F;font-display:block}
 @font-face{font-family:CKm;src:url(fonts/ChosunKm.woff2) format("woff2");font-display:block}
 @font-face{font-family:CNm;src:url(fonts/ChosunNm.woff2) format("woff2");font-display:block}
 @font-face{font-family:PR;font-weight:400;src:url(fonts/Pretendard-Regular.woff2) format("woff2");font-display:block}
@@ -102,7 +100,7 @@ body:not([data-l=grad]) details.no-grad,body[data-l=grad] details.only-grad{disp
 #page{position:relative;width:323mm;height:470mm;background:#fff;color:#231f20;overflow:hidden;box-shadow:0 2px 18px rgba(0,0,0,.25)}
 #page *{box-sizing:content-box}
 .a{position:absolute;margin:0;white-space:nowrap}
-.kg{font-family:CKgQ,CKg,sans-serif}.km{font-family:CKm,serif}.nm{font-family:CNm,serif}.sg{font-family:PR,sans-serif;font-weight:400}.ps{font-family:PR,sans-serif;font-weight:600}
+.kg{font-family:CKg,sans-serif}.km{font-family:CKm,serif}.nm{font-family:CNm,serif}.sg{font-family:PR,sans-serif;font-weight:400}.ps{font-family:PR,sans-serif;font-weight:600}
 .rule{position:absolute;height:0;border-top-style:solid}
 .flow{position:absolute;overflow:hidden;cursor:text;font-family:CNm,serif;font-size:10.8pt;line-height:5.6mm;letter-spacing:var(--ls,-0.045em);text-align:justify;word-break:break-all;line-break:strict;white-space:normal}
 .flow p{margin:0;text-indent:3mm}

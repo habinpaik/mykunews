@@ -131,6 +131,12 @@ function el(tag, cls, css, text) {
   return e;
 }
 const mm = v => v + 'mm';
+// 곧은 따옴표(' ")를 앞뒤를 가려 둥근 따옴표(‘ ’ “ ”)로: 줄 처음이나 띄어쓰기·여는 괄호 뒤면 여는 따옴표, 나머지는 닫는 따옴표
+function sq(t) {
+  if (t == null) return t;
+  return String(t).replace(/(^|[\s(\[{<〈《「『‘“·…—–-])"/g, '$1“').replace(/"/g, '”')
+                  .replace(/(^|[\s(\[{<〈《「『‘“·…—–-])'/g, '$1‘').replace(/'/g, '’');
+}
 function put(e, x, y, w, h) { e.style.left = mm(x); e.style.top = mm(y); if (w != null) e.style.width = mm(w); if (h != null) e.style.height = mm(h); page.appendChild(e); return e; }
 function rule(x0, x1, y, wpt, color, style) {
   const r = el('div', 'rule', { borderTopWidth: wpt + 'pt', borderTopColor: color || INK, borderTopStyle: style || 'solid' });
@@ -141,7 +147,7 @@ function vrule(x, y0, y1, wpt, style) {
 }
 function line(text, cls, x, base, pt, w, extra) {
   const lh = pt * PT * 1.3;                 // 글자 높이에 맞춘 줄 상자 (마우스가 닿는 영역 = 보이는 글자)
-  const e = el('div', 'a ' + cls, Object.assign({ fontSize: pt + 'pt', lineHeight: mm(lh) }, extra || {}), text);
+  const e = el('div', 'a ' + cls, Object.assign({ fontSize: pt + 'pt', lineHeight: mm(lh) }, extra || {}), sq(text));
   put(e, x, base - off(pt, lh), w);
   e.dataset.l0 = x; e.dataset.w0 = w ?? '';
   return e;
@@ -150,7 +156,7 @@ function line(text, cls, x, base, pt, w, extra) {
 let CE = 'plaintext-only';
 try { const t = document.createElement('div'); t.contentEditable = 'plaintext-only'; if (t.contentEditable !== 'plaintext-only') CE = 'true'; } catch (e) { CE = 'true'; }
 function ed(e, key, fit) { e.contentEditable = CE; e.spellcheck = false; e.dataset.k = key; if (fit) e.dataset.fit = fit; return e; }
-function span(cls, text, key) { const s = el('span', cls, null, text); if (key) ed(s, key); return s; }
+function span(cls, text, key) { const s = el('span', cls, null, sq(text)); if (key) ed(s, key); return s; }
 function chev(color) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('viewBox', '0 0 2.5 2.3'); s.setAttribute('class', 'chev');
@@ -251,7 +257,7 @@ function photo(key, P) {
 /* ---------- 본문 흘리기 ---------- */
 function paras(text) {
   return (text || '').split(/\n+/).map(s => s.trim()).filter(Boolean)
-    .map(s => s.startsWith('#') ? { h: true, t: s.replace(/^#+\s*/, '') } : { t: s });
+    .map(s => s.startsWith('#') ? { h: true, t: sq(s.replace(/^#+\s*/, '')) } : { t: sq(s) });
 }
 function flowArticle(frames, text, grid, opt) {
   const q = paras(text);
@@ -440,6 +446,9 @@ document.addEventListener('compositionend', () => { composing = false; });
 document.addEventListener('input', e => {
   const t = e.target; const k = t.dataset && t.dataset.k; if (!k) return;
   if (t.isContentEditable) return onPageInput(t);
+  if ((t.tagName === 'TEXTAREA' || t.type === 'text' || t.type === '' || !t.type) && /['"]/.test(t.value)) {
+    const p = t.selectionStart, v = sq(t.value); if (v !== t.value) { t.value = v; t.setSelectionRange(p, p); }
+  }
   set(k, t.type === 'checkbox' ? t.checked : t.dataset.num ? +t.value : t.value);
   document.querySelectorAll(`textarea[data-k="${k}"],input[data-k="${k}"]`).forEach(o => { if (o !== t) o.value = t.value; });
   if (t.type === 'range') rangeUI(t);
@@ -454,7 +463,7 @@ function onPageInput(t) {
   const k = t.dataset.k;
   let v = t.textContent.replace(/\n/g, ' ');
   if (/\.e$/.test(k)) v = v.replace(/@/g, '');
-  set(k, v); dirty = true;
+  set(k, sq(v)); dirty = true;
   syncFields();
   if (t.dataset.fit) fitX(t);
   const c = t.closest('.cap'); if (c) { const k = c.dataset.key; stat[k] = capCheck(c); setStat(k, stat[k]); }
@@ -587,7 +596,7 @@ split.addEventListener('keydown', e => {
 
 /* ---------- 시작 ---------- */
 syncFields(); fit();
-Promise.all([...['12px CKg', '12px CKm', '12px CNm', '400 12px PR', '600 12px PR'].map(f => document.fonts.load(f, '가')), document.fonts.load('12px CKgQ', '‘’“”')]).catch(() => {}).then(() => {
+Promise.all(['12px CKg', '12px CKm', '12px CNm', '400 12px PR', '600 12px PR'].map(f => document.fonts.load(f, '가'))).catch(() => {}).then(() => {
   return idbGet();
 }).then(saved => {
   if (saved) { try { S = merge(JSON.parse(saved)); } catch (e) {} }
