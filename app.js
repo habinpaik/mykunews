@@ -83,6 +83,17 @@ const SAMPLE = {
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 let S = clone(SAMPLE);
+// 예전 버전의 예시 문구 (저장된 작업에 그대로 남아 있으면 지금 예시로 바꿈)
+const LEGACY = {"body": ["본교 교우회관 학생식당이 1월 31일을 끝으로 약 30년 만에 운영을 종료했다. 이용객 감소와 물가 상승에 따른 경영난이 주된 이유다. 전찬영(문과대 철학24) 씨는 “6000원이라는 저렴한 가격에 든든히 먹을 수 있어 자주 이용했다”며 “끼니를 해결하는 식당이 사라져 아쉽다”고 했다.\n교우회에 따르면 교우회관 학생식당 운영업체 (주)델리후레쉬는 이용객 수 급감과 원자재비 및 인건비 상승에 따른 경영 악화를 이유로 계약 중도 해지를 요청했다. 교우회 측은 “학생식당의 운영난을 완화하고자 5년 이상 임대료를 동결하고 업체가 요청한 식대 인상도 일부 반영해 왔다”며 “업체 측 의사에 따라 상호 합의로 계약을 해지했다”고 말했다. 학생식당이 있던 공간의 활용 방안은 미지수다. 교우회 측은 “학생 후생복지 시설로 활용할 예정”이라며 “식당 운영 재개는 아직 결정되지 않았다”고 했다.\n학생들 사이에선 운영 종료 직전 2년 새 교우회관 학생식당 음식 품질이 크게 변했다는 의견이 나오기도 했다. 본교 커뮤니티 고파스에서 운영하는 식당 리뷰 앱 sofo의 교우회관 학생식당 평점은 2023년까지 평균 4.5점대였으나 2024년 이후 2점대로 급격히 낮아졌다. 고영빈(사범대 역교23) 씨는 “어느 순간부터 교우회관 학생식당의 맛이 전과 같지 않아 식사가 만족스럽지 않은 적이 많았다”고 했다.\n현재 본교에서 운영 중인 학생식당은 산학관 식당, 안암학사 식당, 자연계 학생식당, 의과대학본관 식당, 학생회관 학생식당이다. 안암학사 식당, 자연계 학생식당, 의과대학본관 식당을 운영하는 (주)삼성웰스토리도 식자재 가격 상승과 인건비 증가로 부담을 느낀다고 밝혔다. 경영지원팀은 “학생식당은 물가 상승에도 가격 인상이 제한적이라 메뉴 품질을 유지하는 것이 어렵다”고 했다. 시기에 따라 식수 수요 변동이 크다는 점도 부담 요인이다. 삼성웰스토리 측은 “단체 급식이라 수요를 정확히 예측하기 어렵다”며 “전공의 파업, 방학 등 특수한 기간에는 이용률이 평소와 달라 안정적인 운영이 힘들었다”고 말했다.\n# 가격이 가장 큰 장점\n학생식당을 자주 찾는 학생들은 가격을 장점으로 꼽았다. 임수하(보과대 보건정책24) 씨는 “만 원도 안 되는 저렴한 가격에 든든한 한 끼를 먹을 수 있어 방문한다”고 했다. 김규민(공과대 기계25) 씨는 “학생식당은 좋은 가성비 때문에 방문하므로 가격이 인상되지 않으면 좋겠다”고 말했다.\n본교 서울캠 인근 상권은 학교와 가깝고 식당의 평균 음식 가격이 저렴한 편이지만, 학생식당을 완전히 대체할 수 없다는 의견도 나온다. 박승찬(사범대 영교25) 씨는 “상권이 잘 형성돼 있지만 모든 끼니를 해결하기에는 음식 가격이 부담스럽다”며 “음식점 대기 시간과 수업 시간표 등을 고려할 때 학생식당은 좋은 선택지”라고 말했다.\n학교 측은 학생식당 위탁 업체의 재정 부담을 줄이고자 노력한다고 밝혔다. 경영지원팀은 “안정적인 운영을 위해 근 4년간 학생식당 임대료를 인상하지 않았다”며 “학생회관 학생식당, 자연계 학생식당, 의과대학본관 식당의 전반적인 이용률은 증가하는 추세”라고 했다. 자연계 학생식당에는 2018년부터 6년간 임대료를 면제했으며 학생회관 학생식당에는 2025년부터 5년간 임대료를 면제할 예정이다."], "side": ["제119회 학위수여식이 지난달 25일 서울캠퍼스 인촌기념관 대강당에서 열렸다. 이번 학위수여식에서는 학부 3885명과 대학원 석사과정 2156명, 박사과정 461명을 합쳐 총 6502명이 학위를 받았다. 김동원 총장은 “사회인으로서 첫 발걸음을 내딛는 졸업생을 응원한다”며 “호연지기의 의지를 이어받아 목표를 이루길 바란다”고 했다.\n지난달 27일에는 2026학년도 입학식이 서울캠 화정체육관에서 열렸다. 신입생과 학부모, 교무위원 포함 5000여 명 이상이 화정체육관에 모였다. 이번 입학식에는 세종캠 학생도 다수 참석했다. 입학식 당일 세종캠 새내기새로배움터 행사 장소에서 서울캠으로 향하는 버스 교통편이 마련됐기 때문이다. 동아리와 응원단의 특별공연도 펼쳐졌다. 관악부를 시작으로 합창단, 정경대 댄스 동아리 와일드아이즈가 무대를 꾸몄다. 응원단은 ‘엘리제를 위하여’, ‘민족의 아리아’, ‘뱃노래’ 등 대표곡을 선보이며 분위기를 달궜다."], "top": ["교우회관 식당 폐점…여전한 ‘값싼 한 끼’ 수요", "문 닫은 교우회관 식당 … 여전한 ‘값싼 한 끼’ 수요"], "top2": [["문 닫은 교우회관 식당", "‘값싼 한 끼’ 수요 여전"], ["문 닫은 교우회관 식당", "여전한 ‘값싼 한 끼’ 수요"]], "cap": ["나의 마침표가 네 시작점이 되는 순간. 사회로 첫발을 내딛는 졸업생이 신입생에게 꽃다발을 건네고 있다."]};
+function freshSamples(s) {
+  const L = s.layout;
+  if (LEGACY.body.includes(s.body) || isSample(s.body, BODY_SAMPLE)) s.body = BODY_SAMPLE[L];
+  if (LEGACY.side.includes(s.side.body) || isSample(s.side.body, SIDE_SAMPLE)) s.side.body = SIDE_SAMPLE[L] || SIDE_SAMPLE.r3;
+  if (LEGACY.cap.includes(s.p1.c) || isSampleCap(s.p1.c)) s.p1.c = CAP_SAMPLE[L];
+  if (LEGACY.top.includes(s.top)) s.top = SAMPLE.top;
+  if (LEGACY.top2.some(t => t[0] === s.top2[0] && t[1] === s.top2[1])) s.top2 = clone(SAMPLE.top2);
+  return s;
+}
 function merge(o) {
   const r = Object.assign(clone(SAMPLE), o);
   ['p1', 'p2', 'ad', 'by', 'jump'].forEach(k => r[k] = Object.assign(clone(SAMPLE[k]), o[k] || {}));
@@ -384,10 +395,9 @@ ORDER.forEach(k => {
   const [main, sub] = { r2: ['2단사진'], r3: ['3단사진', '(우측)'], b3: ['3단사진', '(하단)'], two: ['3단사진', '(응용)'], grad: ['5단사진'] }[k];
   b.append(el('span', null, { display: 'block' }, main)); if (sub) b.append(el('span', null, { display: 'block' }, sub));
   b.onclick = () => {
-    if (isSampleCap(S.p1.c)) S.p1.c = CAP_SAMPLE[k];
-    if (isSample(S.body, BODY_SAMPLE)) S.body = BODY_SAMPLE[k];
-    if (SIDE_SAMPLE[k] && isSample(S.side.body, SIDE_SAMPLE)) S.side.body = SIDE_SAMPLE[k];
-    S.layout = k; closePop(); syncFields(); schedule(true); };
+    const sideWas = S.side.body;
+    S.layout = k; freshSamples(S);
+    if (!SIDE_SAMPLE[k]) S.side.body = sideWas; closePop(); syncFields(); schedule(true); };
   laysEl.appendChild(b);
 });
 const navf = $('#navf');
@@ -575,6 +585,7 @@ Promise.all(['12px CKg', '12px CKm', '12px CNm', '400 12px PR', '600 12px PR'].m
   return idbGet();
 }).then(saved => {
   if (saved) { try { S = merge(JSON.parse(saved)); } catch (e) {} }
+  freshSamples(S);
   syncFields(); $('#loading').remove(); render();
 });
 document.addEventListener('toggle', e => { if (e.target.open) e.target.querySelectorAll('textarea.auto').forEach(grow); }, true);
