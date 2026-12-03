@@ -42,7 +42,8 @@ summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--mute
 details[open] summary::after{transform:rotate(225deg)}
 .sec{padding:0 12px 10px;display:grid;gap:6px}
 label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
-input,textarea,select{font:12px/1.45 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:0;padding:3px 6px;width:100%}
+input,textarea,select{font:12px/1.45 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--field);border:0;border-radius:0;padding:4px 7px;width:100%}
+textarea.auto{resize:none;overflow:hidden;min-height:0}
 textarea{resize:vertical;min-height:160px}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--crim);outline-offset:1px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}

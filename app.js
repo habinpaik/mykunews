@@ -293,6 +293,7 @@ function render() {
     if (!S.ad.src) adBox.classList.add('house');
   }
   showStats();
+  document.querySelectorAll('textarea.auto').forEach(t => { if (t.offsetParent && t !== document.activeElement) grow(t); });
   try { const o = clone(S); o.p1.src = ''; o.p2.src = ''; o.ad.src = ''; localStorage.setItem('kufront2', JSON.stringify(o)); } catch (e) {}
 }
 function setStat(id, r) {
@@ -365,7 +366,7 @@ NAV_S.forEach((s, i) => {
   $('#pf-' + k).innerHTML = `<div class="btns"><button class="btn" type="button" data-pick="${k}">사진 불러오기</button><button class="btn" type="button" data-center="${k}">가운데 맞춤</button></div>
   <div class="f"><span>확대</span><div class="rng"><input type="range" min="1" max="3" step="0.01" data-k="${k}.z" data-num="1" aria-label="확대"><output></output></div></div>
   <div class="f"><span>캡션 제목</span><input data-k="${k}.ct" aria-label="캡션 제목"></div>
-  <div class="f"><span>캡션</span><textarea data-k="${k}.c" aria-label="캡션" style="min-height:44px"></textarea></div>
+  <div class="f"><span>캡션</span><textarea class="auto" rows="1" data-k="${k}.c" aria-label="캡션"></textarea></div>
   <div class="statrow"><span class="stat" id="st-${k}" hidden></span></div>
   <div class="f"><span>사진기자</span><input data-k="${k}.n" aria-label="사진기자"></div>
   <div class="f"><span>이메일</span><div class="em"><input data-k="${k}.e" aria-label="이메일 아이디"><span>@</span></div></div>`;
@@ -375,6 +376,7 @@ function rangeUI(i) {
   i.style.setProperty('--p', p + '%');
   const o = i.nextElementSibling; if (o) o.textContent = Math.round(i.value * 100) + '%';
 }
+function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }   // 캡션 칸은 쓴 만큼 늘어남
 function syncFields(except) {
   document.querySelectorAll('input[data-k],textarea[data-k],select[data-k]').forEach(i => {
     if (i === except) return;
@@ -383,6 +385,7 @@ function syncFields(except) {
     if (i.type === 'range') rangeUI(i);
   });
   laysEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.layout));
+  document.querySelectorAll('textarea.auto').forEach(t => { if (t.offsetParent) grow(t); });
 }
 let timer, composing = false;
 function schedule(now) { clearTimeout(timer); timer = setTimeout(render, now ? 0 : 120); }
@@ -396,6 +399,7 @@ document.addEventListener('input', e => {
   set(k, t.type === 'checkbox' ? t.checked : t.dataset.num ? +t.value : t.value);
   document.querySelectorAll(`textarea[data-k="${k}"],input[data-k="${k}"]`).forEach(o => { if (o !== t) o.value = t.value; });
   if (t.type === 'range') rangeUI(t);
+  if (t.classList.contains('auto')) grow(t);
   schedule(t.type === 'range');
 });
 document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.k) { set(e.target.dataset.k, e.target.value); schedule(true); } });
@@ -519,5 +523,6 @@ syncFields(); fit();
 Promise.all(['12px CKg', '12px CKm', '12px CNm', '400 12px PR', '600 12px PR'].map(f => document.fonts.load(f, '가'))).catch(() => {}).then(() => {
   $('#loading').remove(); render();
 });
+document.addEventListener('toggle', e => { if (e.target.open) e.target.querySelectorAll('textarea.auto').forEach(grow); }, true);
 window.__kf = { render, S: () => S, set: o => { Object.assign(S, o); syncFields(); render(); } };
 }
