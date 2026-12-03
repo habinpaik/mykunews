@@ -350,7 +350,8 @@ const thumbs = {
 ORDER.forEach(k => {
   const b = el('button'); b.type = 'button'; b.dataset.l = k;
   b.innerHTML = `<svg viewBox="0 0 22 32" fill="currentColor">${thumbs[k]}</svg>`;
-  b.append(LAY[k].name);
+  const [main, sub] = { r2: ['2단사진'], r3: ['3단사진', '(우측)'], b3: ['3단사진', '(하단)'], two: ['3단사진', '(응용)'], grad: ['5단사진'] }[k];
+  b.append(el('span', null, { display: 'block' }, main)); if (sub) b.append(el('span', null, { display: 'block' }, sub));
   b.onclick = () => { S.layout = k; closePop(); syncFields(); schedule(true); };
   laysEl.appendChild(b);
 });
