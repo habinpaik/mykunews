@@ -171,7 +171,7 @@ function header(L) {
   line(NO + '호', 'ps', 47.2, 48.1, 12, null, ds);
   line('kunews.ac.kr', 'ps', 100, 48.1, 12, 123, Object.assign({ textAlign: 'center' }, ds));
   line('The Korea University Weekly', 'ps', 211, 48.1, 12, 100, Object.assign({ textAlign: 'right' }, ds));
-  rule(12, 311, 50.1, 1, CRIM);
+  rule(12, 311, 50.1, 0.4, CRIM);
   if (L.head === 'grad') return;
   const edges = [12, 60.5, 111, 161.5, 212, 262.5, 311];
   NAV_S.forEach((s, i) => {
@@ -185,7 +185,7 @@ function header(L) {
     if (tt.scrollWidth > tt.clientWidth + 1) row.classList.add('over-x');
     if (i < 5) vrule(edges[i + 1], 53.6, 64.1, 0.7, 'dotted');
   });
-  rule(12, 311, 68.1, 1, CRIM);
+  rule(12, 311, 68.1, 0.4, CRIM);
 }
 
 /* ---------- 사진 (광고 칸도 같은 틀) ---------- */
