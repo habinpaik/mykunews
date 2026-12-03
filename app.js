@@ -3,7 +3,7 @@
 const PT = 25.4 / 72;
 const PX = 96 / 25.4;                 // 1mm = px
 const COL = [12, 72.6, 133.2, 193.8, 254.4], CW = 56.6, LH = 5.6;
-const INK = '#231f20', CRIM = '#8c0029', BLUE = '#009acd', GREY = '#bfc1c2';
+const INK = '#231f20', CRIM = '#8b0029', BLUE = '#009acd', GREY = '#bfc1c2';
 const AD_BOX = { x: 12, y: 327.4, w: 299, h: 125 };
 const DATE = '2027-02-25', NO = '2056';
 const AD_HOUSE = 'ad/kunews_ad.jpg';                  // 고대신문 기본 광고 이미지(data URL 또는 파일 경로)
@@ -136,7 +136,16 @@ function fitX(e) {
   e.style.transform = `scaleX(${k})`;
   return true;
 }
-function capCheck(c) { const ok = c.scrollHeight <= c.clientHeight + 1; c.classList.toggle('over-x', !ok); return ok; }
+// 캡션: 넘치면 캡션 본문만 빨간 테두리, 넘치는 글자 수를 돌려준다
+function capCheck(c) {
+  const fits = () => c.scrollHeight <= c.clientHeight + 1;
+  const t = c.querySelector('.cbody'); if (t) t.classList.remove('over-x');
+  if (fits() || !t) return 0;
+  const full = t.textContent; let lo = 0, hi = full.length;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; t.textContent = full.slice(0, mid); if (fits()) lo = mid; else hi = mid - 1; }
+  t.textContent = full; t.classList.add('over-x');
+  return full.length - lo;
+}
 function fmtDate(d) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${m[1]}년 ${+m[2]}월 ${+m[3]}일` : ''; }
 const spaced = s => { const a = [...(s || '')]; return a.length === 2 ? a.join(' ') : s; };
 
@@ -190,7 +199,8 @@ function photo(key, P) {
   const cap = el('div', 'cap');
   // 사진기자 크레딧은 캡션 글이 끝나는 줄의 오른쪽 끝에 붙는다 (자리가 없을 때만 다음 줄)
   const cr = el('span', 'cr'); cr.append(span('ps', d.n, key + '.n'), ' 기자 ', span('', d.e, key + '.e'), '@');
-  cap.append(span('kgb', d.ct, key + '.ct'), '\u2003', span('', d.c, key + '.c'), cr);
+  cap.append(span('kgb', d.ct, key + '.ct'), span('cbody', d.c, key + '.c'), cr);
+  cap.dataset.key = key;
   hit(put(cap, P.x, P.y + P.h + 4.5 - off(9.2, LH), P.w, LH * n));
   const ok = capCheck(cap);
   if (P.rb) rule(P.x, P.x + P.w, P.rb, 0.3);
@@ -245,7 +255,7 @@ function flowArticle(frames, text, grid, opt) {
     used += lc ? Math.round((lc.offsetTop + lc.offsetHeight) / (LH * PX)) : 0;
   });
   const rest = q.reduce((a, p) => a + p.t.length, 0);
-  if (rest) { const [c, , k1] = frames[last]; put(el('div', 'mark', null, '+'), COL[c] + CW - 3.2, grid + LH * k1 + 1.2); }
+  if (rest) page.querySelectorAll(`.flow[data-f=${opt.f}]`).forEach(f => f.classList.add('over-x'));   // 넘치면 기사 전체 단에 빨간 테두리
   return { rest, free: Math.max(0, cap - used) };
 }
 function subhead(x, base, key) {
@@ -288,9 +298,9 @@ function render() {
 function setStat(id, r) {
   const e = $('#st-' + id); if (!e) return;
   if (r == null) { e.hidden = true; return; }
-  if (typeof r === 'boolean') { e.textContent = '캡션 넘침'; e.className = 'stat over'; e.hidden = r; return; }
+  if (typeof r === 'number') { e.textContent = `${r}자 넘침`; e.className = 'stat over'; e.hidden = !r; return; }
   e.hidden = false;
-  if (r.rest) { e.textContent = `넘침 ${r.rest}자`; e.className = 'stat over'; }
+  if (r.rest) { e.textContent = `${r.rest}자 넘침`; e.className = 'stat over'; }
   else { e.textContent = r.free ? `${r.free}줄 남음` : '꽉 참'; e.className = 'stat ok'; }
 }
 function showStats() {
@@ -353,7 +363,6 @@ NAV_S.forEach((s, i) => {
 ['p1', 'p2'].forEach(k => {
   $('#pf-' + k).innerHTML = `<div class="btns"><button class="btn" type="button" data-pick="${k}">사진 불러오기</button><button class="btn" type="button" data-center="${k}">가운데 맞춤</button></div>
   <div class="f"><span>확대</span><div class="rng"><input type="range" min="1" max="3" step="0.01" data-k="${k}.z" data-num="1" aria-label="확대"><output></output></div></div>
-  <p class="hint ind">지면에서 끌면 위치, 휠을 굴리면 확대·축소.</p>
   <div class="f"><span>캡션 제목</span><input data-k="${k}.ct" aria-label="캡션 제목"></div>
   <div class="f"><span>캡션</span><textarea data-k="${k}.c" aria-label="캡션" style="min-height:44px"></textarea></div>
   <div class="statrow"><span class="stat" id="st-${k}" hidden></span></div>
@@ -399,7 +408,7 @@ function onPageInput(t) {
   set(k, v); dirty = true;
   syncFields();
   if (t.dataset.fit) fitX(t);
-  const c = t.closest('.cap'); if (c) capCheck(c);
+  const c = t.closest('.cap'); if (c) { const k = c.dataset.key; stat[k] = capCheck(c); setStat(k, stat[k]); }
 }
 page.addEventListener('keydown', e => { if (e.target.isContentEditable && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 page.addEventListener('focusout', e => { if (e.target.isContentEditable && dirty) { dirty = false; setTimeout(() => { if (!page.contains(document.activeElement) || !document.activeElement.isContentEditable) schedule(true); }, 0); } });
@@ -496,7 +505,7 @@ $('#b-pdf').onclick = e => busy(e.currentTarget, async () => {
   await save(fname('pdf'), pdf.output('blob'));
 });
 let framed = true; try { framed = window.self !== window.top; } catch (e) {}
-if (!framed) { $('#b-print').hidden = false; $('#exp-hint').textContent = '인쇄용 PDF: 인쇄 창에서 "PDF로 저장"을 고르면 글자가 벡터로 남습니다.'; }
+if (!framed) $('#b-print').hidden = false;
 $('#b-print').onclick = () => window.print();
 let resetArmed = false;
 $('#b-reset').onclick = e => {
