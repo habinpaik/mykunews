@@ -74,7 +74,18 @@ function merge(o) {
   if (!Array.isArray(r.nav) || typeof r.nav[0] !== 'string') r.nav = clone(SAMPLE.nav);
   return r;
 }
-try { const s = localStorage.getItem('kufront2'); if (s) S = merge(JSON.parse(s)); } catch (e) {}
+// 작업 내용은 이 브라우저의 IndexedDB에 사진까지 저장 (새로고침해도 유지)
+const DB = (() => { let p; return () => p || (p = new Promise((res, rej) => {
+  const r = indexedDB.open('mykunews', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+})); })();
+async function idbSet(v) { try { const db = await DB(); db.transaction('kv', 'readwrite').objectStore('kv').put(v, 'state'); } catch (e) {} }
+async function idbGet() {
+  try { const db = await DB(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get('state'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); }
+  catch (e) { return null; }
+}
+let saveT;
 
 
 /* ---------- 도우미 ---------- */
@@ -100,8 +111,9 @@ function vrule(x, y0, y1, wpt, style) {
   return put(el('div', '', { position: 'absolute', borderLeft: `${wpt}pt ${style || 'solid'} ${INK}` }), x - wpt * PT / 2, y0, 0, y1 - y0);
 }
 function line(text, cls, x, base, pt, w, extra) {
-  const e = el('div', 'a ' + cls, Object.assign({ fontSize: pt + 'pt', lineHeight: mm(LH * 2) }, extra || {}), text);
-  put(e, x, base - off(pt, LH * 2), w);
+  const lh = pt * PT * 1.3;                 // 글자 높이에 맞춘 줄 상자 (마우스가 닿는 영역 = 보이는 글자)
+  const e = el('div', 'a ' + cls, Object.assign({ fontSize: pt + 'pt', lineHeight: mm(lh) }, extra || {}), text);
+  put(e, x, base - off(pt, lh), w);
   e.dataset.l0 = x; e.dataset.w0 = w ?? '';
   return e;
 }
@@ -166,10 +178,10 @@ function header(L) {
     const t = S.nav[i], p = NAV_P[i];
     const x0 = edges[i] + (i ? 2 : 0), x1 = edges[i + 1] - (i < 5 ? 2 : 0);
     line(spaced(s), 'ps', x0, 56.5, 11, x1 - x0, { letterSpacing: '-0.02em' });
-    const row = el('div', 'a', { fontSize: '10pt', lineHeight: mm(LH * 2), display: 'flex', alignItems: 'baseline', gap: '1mm' });
+    const row = el('div', 'a', { fontSize: '10pt', lineHeight: mm(10 * PT * 1.3), display: 'flex', alignItems: 'baseline', gap: '1mm' });
     const tt = span('sg', t, `nav.${i}`); Object.assign(tt.style, { flex: '1', overflow: 'hidden', letterSpacing: '-0.03em' });
     const pg = el('span', 'sg', { letterSpacing: '-0.02em' }); pg.append(chev(BLUE), p + '면');
-    row.append(tt, pg); put(row, x0, 63.7 - off(10, LH * 2), x1 - x0);
+    row.append(tt, pg); put(row, x0, 63.7 - off(10, 10 * PT * 1.3), x1 - x0);
     if (tt.scrollWidth > tt.clientWidth + 1) row.classList.add('over-x');
     if (i < 5) vrule(edges[i + 1], 53.6, 64.1, 0.7, 'dotted');
   });
@@ -201,7 +213,7 @@ function photo(key, P) {
   const cr = el('span', 'cr'); cr.append(span('ps', d.n, key + '.n'), ' 기자 ', span('', d.e, key + '.e'), '@');
   cap.append(span('kgb', d.ct, key + '.ct'), span('cbody', d.c, key + '.c'), cr);
   cap.dataset.key = key;
-  hit(put(cap, P.x, P.y + P.h + 4.5 - off(9.2, LH), P.w, LH * n));
+  put(cap, P.x, P.y + P.h + 4.5 - off(9.2, LH), P.w, LH * n);
   const ok = capCheck(cap);
   if (P.rb) rule(P.x, P.x + P.w, P.rb, 0.3);
   return ok;
@@ -223,11 +235,11 @@ function flowArticle(frames, text, grid, opt) {
         const jb = grid + LH * k1;
         rule(COL[c], COL[c] + CW, jb - 3.0, 0.5, INK, 'dotted');
         const j = el('div', 'jmp'); j.append(chev(CRIM), opt.jump + '면으로 계속');
-        hit(put(j, COL[c], jb + 0.2 - off(8, LH), CW));
+        put(j, COL[c], jb + 0.2 - off(8, LH), CW);
         kEnd--;
       }
       const by = el('div', 'by'); by.append(span('ps', opt.by.n, opt.bk + '.n'), ' 기자 ', span('', opt.by.e, opt.bk + '.e'), '@');
-      hit(put(by, COL[c], grid + LH * kEnd - off(9.2, LH), CW));
+      put(by, COL[c], grid + LH * kEnd - off(9.2, LH), CW);
       kEnd--;
     }
     const n = kEnd - k0 + 1; if (n <= 0) return;
@@ -262,7 +274,7 @@ function subhead(x, base, key) {
   get(key).forEach((t, i) => fitX(ed(line(t || '', 'km', x, base + 7.6 * i, 12.5, CW, { letterSpacing: '-0.03em' }), `${key}.${i}`, '1')));
 }
 const title = (text, key, x, b, pt, w, font, minX) =>
-  fitX(ed(hit(line(text, font, x, b, pt, w, { letterSpacing: pt > 30 ? '-0.05em' : '-0.04em', textAlign: 'center' })), key, `${minX},c`));
+  fitX(ed(line(text, font, x, b, pt, w, { letterSpacing: pt > 30 ? '-0.05em' : '-0.04em', textAlign: 'center' }), key, `${minX},c`));
 
 /* ---------- 지면 그리기 ---------- */
 const stat = {};
@@ -294,7 +306,7 @@ function render() {
   }
   showStats();
   document.querySelectorAll('textarea.auto').forEach(t => { if (t.offsetParent && t !== document.activeElement) grow(t); });
-  try { const o = clone(S); o.p1.src = ''; o.p2.src = ''; o.ad.src = ''; localStorage.setItem('kufront2', JSON.stringify(o)); } catch (e) {}
+  clearTimeout(saveT); saveT = setTimeout(() => idbSet(JSON.stringify(S)), 400);   // 사진까지 브라우저에 저장 → 새로고침해도 그대로
 }
 function setStat(id, r) {
   const e = $('#st-' + id); if (!e) return;
@@ -512,16 +524,36 @@ $('#b-pdf').onclick = e => busy(e.currentTarget, async () => {
 let framed = true; try { framed = window.self !== window.top; } catch (e) {}
 if (!framed) $('#b-print').hidden = false;
 $('#b-print').onclick = () => window.print();
-let resetArmed = false;
-$('#b-reset').onclick = e => {
-  if (!resetArmed) { resetArmed = true; e.currentTarget.textContent = '한 번 더 누르면 초기화'; setTimeout(() => { resetArmed = false; $('#b-reset').textContent = '예시로 되돌리기'; }, 3000); return; }
-  S = clone(SAMPLE); resetArmed = false; closePop(); e.currentTarget.textContent = '예시로 되돌리기'; syncFields(); schedule(true);
-};
+const cf = $('#confirm');
+$('#b-reset').onclick = () => { cf.hidden = false; $('#c-no').focus(); };
+$('#c-no').onclick = () => { cf.hidden = true; };
+cf.addEventListener('click', e => { if (e.target === cf) cf.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cf.hidden) cf.hidden = true; });
+$('#c-yes').onclick = () => { cf.hidden = true; S = clone(SAMPLE); closePop(); syncFields(); schedule(true); toast('초기화했습니다'); };
+
+/* ---------- 편집기 폭 조절 ---------- */
+const appEl = document.querySelector('.app'), split = $('#split');
+function setPW(w) { w = Math.round(Math.max(260, Math.min(innerWidth * 0.6, w))); appEl.style.setProperty('--pw', w + 'px'); try { localStorage.setItem('kf-pw', w); } catch (e) {} }
+try { const w = +localStorage.getItem('kf-pw'); if (w) setPW(w); } catch (e) {}
+split.addEventListener('pointerdown', e => {
+  e.preventDefault(); split.setPointerCapture(e.pointerId); split.classList.add('on');
+  const mv = ev => setPW(innerWidth - ev.clientX - split.offsetWidth / 2);
+  const up = () => { split.classList.remove('on'); split.removeEventListener('pointermove', mv); split.removeEventListener('pointerup', up); };
+  split.addEventListener('pointermove', mv); split.addEventListener('pointerup', up);
+});
+split.addEventListener('keydown', e => {
+  const cur = parseFloat(getComputedStyle(appEl).getPropertyValue('--pw')) || 320;
+  if (e.key === 'ArrowLeft') { setPW(cur + 16); e.preventDefault(); }
+  if (e.key === 'ArrowRight') { setPW(cur - 16); e.preventDefault(); }
+});
 
 /* ---------- 시작 ---------- */
 syncFields(); fit();
 Promise.all(['12px CKg', '12px CKm', '12px CNm', '400 12px PR', '600 12px PR'].map(f => document.fonts.load(f, '가'))).catch(() => {}).then(() => {
-  $('#loading').remove(); render();
+  return idbGet();
+}).then(saved => {
+  if (saved) { try { S = merge(JSON.parse(saved)); } catch (e) {} }
+  syncFields(); $('#loading').remove(); render();
 });
 document.addEventListener('toggle', e => { if (e.target.open) e.target.querySelectorAll('textarea.auto').forEach(grow); }, true);
 window.__kf = { render, S: () => S, set: o => { Object.assign(S, o); syncFields(); render(); } };

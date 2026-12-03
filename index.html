@@ -24,7 +24,15 @@ LAYOUT: 왼쪽 지면(화면 맞춤), 오른쪽 380px 패널. 900px 아래에서
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--desk);color:var(--ink);font:12px/1.45 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100vh}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 5px var(--pw,320px);height:100vh}
+.split{cursor:col-resize;background:var(--line);touch-action:none}
+.split:hover,.split.on,.split:focus-visible{background:var(--crim);outline:none}
+.reset{padding-top:12px}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);display:grid;place-items:center}
+.modal[hidden]{display:none}
+.modal .box{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:14px 16px;width:min(320px,calc(100vw - 32px));display:grid;gap:8px}
+.modal p{margin:0}
+.modal .btns{justify-content:flex-end;margin-top:4px}
 .desk{position:relative;overflow:auto;padding:24px}
 .desk .wrap{margin:0 auto}
 #page{transform-origin:0 0}
@@ -113,7 +121,7 @@ body:not([data-l=grad]) details.no-grad,body[data-l=grad] details.only-grad{disp
 .ad .empty{font:500 5mm "Noto Sans KR",sans-serif;color:#9a9a98;text-align:center;line-height:1.6}
 .hit{cursor:text}
 [contenteditable]{outline:none;cursor:text}
-[contenteditable]:focus{background:rgba(0,154,205,.12);box-shadow:0 0 0 .4mm rgba(0,154,205,.6)}
+[contenteditable]:focus{background:rgba(0,154,205,.12);outline:.4mm solid rgba(0,154,205,.6)!important;outline-offset:.4mm}
 span[contenteditable]:empty{display:inline-block;min-width:5mm;background:rgba(139,0,41,.08)}
 #pop{position:fixed;z-index:15;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:0;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:8px;display:grid;gap:6px}
 #pop[hidden]{display:none}
@@ -121,12 +129,12 @@ span[contenteditable]:empty{display:inline-block;min-width:5mm;background:rgba(1
 #pop header .stat{margin-left:auto}
 #pop textarea{min-height:260px}
 #pop .x{border:0;background:none;color:var(--mute);font-size:18px;line-height:1;width:24px;height:24px;padding:0;cursor:pointer}
-.hit:not(.flow):hover{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.6mm}
+[contenteditable]:hover{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.4mm}
 #page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.6mm}
 .over-x{outline:.5mm solid var(--warn)!important;outline-offset:.6mm}
 .mark{position:absolute;width:3.2mm;height:3.2mm;background:var(--warn);color:#fff;font:700 3mm/3.2mm sans-serif;text-align:center}
 body.exp .hit:hover,body.exp .over-x,body.exp .flow{outline:none!important}
-body.exp [contenteditable]{background:none!important;box-shadow:none!important}
+body.exp [contenteditable]{background:none!important;box-shadow:none!important;outline:none!important}
 body.exp .mark,body.exp .ph .empty{display:none}
 body.exp .ph:not(.has){background:transparent}
 .ph.house{cursor:pointer}
@@ -137,13 +145,14 @@ body.clear #page{background:transparent;box-shadow:none}
 @media (max-width:600px){
   body{overflow:auto}
   .app{grid-template-columns:1fr;height:auto}
+  .split{display:none}
   .desk{height:auto;padding:12px}
   .panel{border-left:0;border-top:1px solid var(--line)}
 }
 @media print{
   @page{size:323mm 470mm;margin:0}
   html,body{background:#fff;overflow:visible;height:auto}
-  .panel,.toast,.mark,.zoombar{display:none!important}
+  .panel,.toast,.mark,.zoombar,.split,.modal{display:none!important}
   .app{display:block;height:auto}.desk{padding:0;overflow:visible}
   .desk .wrap{transform:none!important;width:auto!important;height:auto!important}
   #page{box-shadow:none;transform:none!important}
@@ -160,13 +169,14 @@ body.clear #page{background:transparent;box-shadow:none}
     <div class="wrap" id="wrap"><div id="page"></div></div>
     <div class="zoombar" role="group" aria-label="지면 확대"><button type="button" id="z-out" aria-label="축소">−</button><button type="button" id="z-fit">맞춤</button><button type="button" id="z-in" aria-label="확대">+</button></div>
   </main>
+  <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="편집기 폭 조절" tabindex="0"></div>
   <aside class="panel" aria-label="편집 패널">
     <div class="bar">
       <h1>고대신문 1면 편집기</h1>
       <div class="lays" id="lays" role="group" aria-label="레이아웃"></div>
     </div>
 
-    <details class="no-grad">
+    <details class="no-grad" open>
       <summary>면안내</summary>
       <div class="sec" id="navf"></div>
     </details>
@@ -179,7 +189,7 @@ body.clear #page{background:transparent;box-shadow:none}
         <div class="f"><span>부제</span><div class="stack"><input data-k="sub.0" aria-label="부제 1행" placeholder="1행"><input data-k="sub.1" aria-label="부제 2행" placeholder="2행"><input data-k="sub.2" aria-label="부제 3행" placeholder="3행"></div></div>
         <div class="f"><span>본문</span><textarea data-k="body" aria-label="본문"></textarea></div>
         <div class="statrow"><span class="stat" id="st-main"></span></div>
-        <p class="hint ind">줄을 바꾸면 새 문단. 줄 앞에 # 을 붙이면 중간제목. 지면의 글자는 눌러서 바로 고칠 수 있습니다.</p>
+        <p class="hint ind">줄 앞에 #을 붙이면 부제로 표시됩니다.</p>
         <div class="f"><span>기자 이름</span><input data-k="by.n" aria-label="기자 이름"></div>
         <div class="f"><span>이메일</span><div class="em"><input data-k="by.e" aria-label="이메일 아이디"><span>@</span></div></div>
       </div>
@@ -195,7 +205,7 @@ body.clear #page{background:transparent;box-shadow:none}
       <div class="sec" id="pf-p2"></div>
     </details>
 
-    <details class="no-grad">
+    <details class="no-grad" open>
       <summary>사이드 기사</summary>
       <div class="sec">
         <div class="f only-s5"><span>제목</span><div class="stack"><input data-k="side.t.0" aria-label="제목 1행" placeholder="1행"><input data-k="side.t.1" aria-label="제목 2행" placeholder="2행"></div></div>
@@ -211,8 +221,8 @@ body.clear #page{background:transparent;box-shadow:none}
     <details class="no-grad" open>
       <summary>광고</summary>
       <div class="sec">
-        <div class="btns"><button class="btn" type="button" data-pick="ad">광고 바꾸기</button><button class="btn" type="button" data-center="ad">가운데 맞춤</button><button class="btn" type="button" data-adreset="1">기본으로 되돌리기</button></div>
-        <p class="hint">299 × 125 mm. 지면의 광고를 눌러도 바꿀 수 있습니다. 기본으로 되돌리면 고대신문 광고가 들어갑니다.</p>
+        <div class="btns"><button class="btn" type="button" data-pick="ad">광고 바꾸기</button><button class="btn" type="button" data-adreset="1">기본으로 되돌리기</button></div>
+        <p class="hint">*규격: 299 × 125 mm</p>
       </div>
     </details>
 
@@ -224,21 +234,23 @@ body.clear #page{background:transparent;box-shadow:none}
           <button class="btn" id="b-pdf">PDF 저장</button>
           <button class="btn" id="b-print" hidden>인쇄용 PDF</button>
         </div>
-        <p class="hint" id="exp-hint">약 240dpi 이미지로 저장됩니다.</p>
+        <p class="hint" id="exp-hint">해상도: 약 240dpi</p>
       </div>
     </details>
 
-    <details open>
-      <summary>초기화</summary>
-      <div class="sec">
-        <div class="btns"><button class="btn" id="b-reset">예시로 되돌리기</button></div>
-      </div>
-    </details>
+    <div class="sec reset"><div class="btns"><button class="btn" id="b-reset">초기화하기</button></div></div>
   </aside>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="modal" id="confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="cf-t">
+  <div class="box">
+    <p id="cf-t"><b>초기화할까요?</b></p>
+    <p>쓴 글과 불러온 사진·광고가 모두 지워지고 예시로 돌아갑니다. 되돌릴 수 없습니다.</p>
+    <div class="btns"><button class="btn" id="c-no">취소</button><button class="btn pri" id="c-yes">초기화하기</button></div>
+  </div>
+</div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<div id="pop" hidden role="dialog" aria-label="본문 편집"><header><span id="pop-t">본문</span><span class="stat" id="pop-st"></span><button class="x" id="pop-x" aria-label="닫기">×</button></header><textarea id="pop-ta"></textarea><p class="hint">줄을 바꾸면 새 문단. 줄 앞에 # 을 붙이면 중간제목.</p></div>
+<div id="pop" hidden role="dialog" aria-label="본문 편집"><header><span id="pop-t">본문</span><span class="stat" id="pop-st"></span><button class="x" id="pop-x" aria-label="닫기">×</button></header><textarea id="pop-ta"></textarea><p class="hint">줄 앞에 #을 붙이면 부제로 표시됩니다.</p></div>
 <script src="assets.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
