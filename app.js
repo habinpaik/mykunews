@@ -160,8 +160,10 @@ function line(text, cls, x, base, pt, w, extra) {
   e.dataset.l0 = x; e.dataset.w0 = w ?? '';
   return e;
 }
-// 지면 글자: 직접 고치지 않고, 누르면 오른쪽 편집 칸으로 이동 (data-k = 편집 칸 키)
-function ed(e, key, fit) { e.dataset.k = key; if (fit) e.dataset.fit = fit; return e; }
+// 지면에서 바로 고치는 글자
+let CE = 'plaintext-only';
+try { const t = document.createElement('div'); t.contentEditable = 'plaintext-only'; if (t.contentEditable !== 'plaintext-only') CE = 'true'; } catch (e) { CE = 'true'; }
+function ed(e, key, fit) { e.contentEditable = CE; e.spellcheck = false; e.dataset.k = key; if (fit) e.dataset.fit = fit; return e; }
 function span(cls, text, key) { const s = el('span', cls, null, sq(text)); if (key) ed(s, key); return s; }
 function chev(color) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -372,7 +374,7 @@ function setStat(id, r) {
 }
 function showStats() {
   setStat('main', stat.main); setStat('side', stat.side); setStat('p1', stat.p1); setStat('p2', stat.p2);
-  if (edStat) { const o = $('#st-' + edStat); edSt.textContent = o.textContent; edSt.className = o.className; edSt.hidden = o.hidden; } else edSt.hidden = true;
+  if (popKey) { const r = stat[popKey === 'body' ? 'main' : 'side']; const s = $('#st-' + (popKey === 'body' ? 'main' : 'side')); popSt.textContent = s.textContent; popSt.className = s.className; popSt.hidden = !r; }
 }
 
 /* ---------- 화면 맞춤 ---------- */
@@ -422,7 +424,7 @@ ORDER.forEach(k => {
   b.onclick = () => {
     const sideWas = S.side.body;
     S.layout = k; freshSamples(S);
-    if (!SIDE_SAMPLE[k]) S.side.body = sideWas; syncFields(); schedule(true); };
+    if (!SIDE_SAMPLE[k]) S.side.body = sideWas; closePop(); syncFields(); schedule(true); };
   laysEl.appendChild(b);
 });
 const navf = $('#navf');
@@ -450,7 +452,8 @@ function syncFields(except) {
   document.querySelectorAll('input[data-k],textarea[data-k],select[data-k]').forEach(i => {
     if (i === except) return;
     const v = get(i.dataset.k);
-    if (i.type === 'checkbox') i.checked = !!v; else if (i.value !== String(v ?? '')) i.value = v ?? '';
+    const w = (i.dataset.k === 'body' || i.dataset.k === 'side.body') ? paraView(v) : String(v ?? '');
+    if (i.type === 'checkbox') i.checked = !!v; else if (i.value !== w && (i !== popTa || paraView(i.value) !== w)) i.value = w;
     if (i.type === 'range') rangeUI(i);
   });
   laysEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.layout));
@@ -459,11 +462,12 @@ function syncFields(except) {
 let timer, composing = false;
 function schedule(now) { clearTimeout(timer); timer = setTimeout(render, now ? 0 : 120); }
 document.addEventListener('compositionstart', () => { composing = true; });
-document.addEventListener('compositionend', () => { composing = false; });
+document.addEventListener('compositionend', e => { composing = false; if (e.target.isContentEditable && e.target.dataset.k) onPageInput(e.target); });
 
 // 패널·본문 창 입력
 document.addEventListener('input', e => {
   const t = e.target; const k = t.dataset && t.dataset.k; if (!k) return;
+  if (t.isContentEditable) return onPageInput(t);
   if ((t.tagName === 'TEXTAREA' || t.type === 'text' || t.type === '' || !t.type) && /['"]/.test(t.value)) {
     const p = t.selectionStart, v = sq(t.value); if (v !== t.value) { t.value = v; t.setSelectionRange(p, p); }
   }
@@ -475,40 +479,69 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.k) { set(e.target.dataset.k, e.target.value); schedule(true); } });
 
-// 지면을 누르면 편집기 자리에 그 글만 고치는 편집창을 띄운다 (편집기는 잠시 내려감)
-const panel = $('.panel'), edit = $('#edit'), edBody = $('#ed-body'), edSt = $('#ed-st');
-let edStat = null;
-function openEdit(k) {
-  const src = document.querySelector(`.panel [data-k="${k}"]`); if (!src) return;
-  const sec = src.closest('details'), row = src.closest('.f');
-  const secName = sec ? sec.querySelector('summary').textContent.trim() : '';
-  edBody.textContent = '';
-  if (k === 'body' || k === 'side.body') {
-    const ta = el('textarea', 'big'); ta.dataset.k = k; ta.setAttribute('aria-label', secName + ' 본문');
-    edBody.append(ta, el('p', 'hint', null, '줄 앞에 #을 붙이면 부제로 표시됩니다.'));
-    $('#ed-t').textContent = secName + ' · 본문';
-    edStat = k === 'body' ? 'main' : 'side';
-  } else {
-    const c = row.cloneNode(true);
-    c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-    edBody.append(c);
-    $('#ed-t').textContent = secName + ' · ' + row.firstElementChild.textContent.trim();
-    edStat = /^p[12]\.c$/.test(k) ? k.slice(0, 2) : null;
+// 지면에서 바로 고치기: 입력 중에는 그 글자만 다시 맞추고, 손을 떼면 전체를 다시 그림
+let dirty = false;
+function onPageInput(t) {
+  const k = t.dataset.k;
+  // 지면에서 친 곧은 따옴표도 바로 둥근 따옴표로 (글자 수가 같아서 커서 위치 그대로)
+  if (!composing && /['"]/.test(t.textContent)) {
+    const sel = getSelection(); let off = null;
+    if (sel.rangeCount && t.contains(sel.anchorNode)) {
+      const r = document.createRange(); r.selectNodeContents(t); r.setEnd(sel.anchorNode, sel.anchorOffset); off = r.toString().length;
+    }
+    t.textContent = sq(t.textContent);
+    if (off != null && t.firstChild) { const r = document.createRange(); r.setStart(t.firstChild, Math.min(off, t.firstChild.length)); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); }
   }
-  panel.classList.add('editing'); edit.hidden = false; panel.scrollTop = 0;
-  syncFields(); showStats();
-  if (panel.getBoundingClientRect().top > innerHeight / 2) panel.scrollIntoView({ block: 'start' });   // 좁은 화면: 편집기가 지면 아래에 있음
-  const f = edBody.querySelector(`[data-k="${k}"]`);
-  f.focus({ preventScroll: true });
-  if (f.tagName === 'TEXTAREA') f.setSelectionRange(0, 0); else f.select();
+  let v = t.textContent.replace(/\n/g, ' ');
+  if (/\.e$/.test(k)) v = v.replace(/@/g, '');
+  set(k, sq(v)); dirty = true;
+  syncFields();
+  if (t.dataset.fit) fitX(t);
+  const c = t.closest('.cap'); if (c) { const k = c.dataset.key; stat[k] = capCheck(c); setStat(k, stat[k]); }
 }
-function closeEdit() { if (edit.hidden) return; edit.hidden = true; panel.classList.remove('editing'); edBody.textContent = ''; edStat = null; syncFields(); }
-$('#ed-x').onclick = closeEdit;
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEdit(); });
+// 세 번 누르면 누른 칸의 글만 전부 선택 (캡션 설명을 세 번 눌렀는데 캡션 제목이 잡히던 문제)
+page.addEventListener('mousedown', e => {
+  const t = e.target.closest && e.target.closest('[contenteditable]'); if (!t || e.detail < 3) return;
+  e.preventDefault(); t.focus();
+  const r = document.createRange(); r.selectNodeContents(t); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+});
+page.addEventListener('keydown', e => { if (e.target.isContentEditable && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+page.addEventListener('focusout', e => { if (e.target.isContentEditable && dirty) { dirty = false; setTimeout(() => { if (!page.contains(document.activeElement) || !document.activeElement.isContentEditable) schedule(true); }, 0); } });
+
+// 본문은 편집기 자리를 덮는 편집창에서 (지면 본문이나 편집기의 본문 칸을 누르면 뜸)
+const panel = $('.panel'), edit = $('#edit'), popTa = $('#pop-ta'), popSt = $('#pop-st');
+let popKey = null;
+function openPop(key) {
+  popKey = key === 'sbody' || key === 'side.body' ? 'side.body' : 'body';
+  popTa.dataset.k = popKey; popTa.value = paraView(get(popKey));
+  $('#pop-t').textContent = popKey === 'body' ? '탑기사 본문' : '사이드 기사 본문';
+  panel.classList.add('editing'); edit.hidden = false; panel.scrollTop = 0;
+  if (panel.getBoundingClientRect().top > innerHeight / 2) panel.scrollIntoView({ block: 'start' });   // 좁은 화면: 편집기가 지면 아래에 있음
+  showStats(); popTa.focus({ preventScroll: true }); popTa.setSelectionRange(0, 0); popTa.scrollTop = 0;
+}
+function closePop() { if (edit.hidden) return; edit.hidden = true; panel.classList.remove('editing'); popKey = null; delete popTa.dataset.k; }
+$('#pop-x').onclick = closePop;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !edit.hidden) closePop(); });
+// 편집기의 본문 칸은 바로 고치지 않고 편집창을 띄움
+document.querySelectorAll('.panel textarea[data-k="body"],.panel textarea[data-k="side.body"]').forEach(t => {
+  t.readOnly = true; t.classList.add('opener');
+  t.addEventListener('mousedown', e => { e.preventDefault(); openPop(t.dataset.k); });
+  t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPop(t.dataset.k); } });
+});
+// 본문 칸: 문단 사이를 빈 줄로 보여 주고, Enter는 빈 줄 하나(문단 바꿈)로
+function paraView(t) { return (t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).join('\n\n'); }
+popTa.addEventListener('beforeinput', e => {   // 한글 조합 중 Enter도 여기로 옴
+  if (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') return;
+  e.preventDefault();
+  const v = popTa.value, a = popTa.selectionStart, b = popTa.selectionEnd;
+  const before = v.slice(0, a).replace(/[ \t]*\n*$/, ''), after = v.slice(b).replace(/^[ \t]*\n*/, '');
+  popTa.value = before + '\n\n' + after;
+  const p = before.length + 2; popTa.setSelectionRange(p, p);
+  popTa.dispatchEvent(new Event('input', { bubbles: true }));
+});
 page.addEventListener('click', e => {
-  if (e.target.closest('[data-f=date]')) { closeEdit(); const d = $('[data-k=date]'); d.closest('details').open = true; d.focus(); d.showPicker && d.showPicker(); return; }
-  const f = e.target.closest('.flow'); if (f) { openEdit(f.dataset.f === 'sbody' ? 'side.body' : 'body'); return; }
-  const t = e.target.closest('#sheet [data-k]'); if (t) openEdit(t.dataset.k);
+  const f = e.target.closest('.flow'); if (f) { openPop(f.dataset.f); return; }
+  if (e.target.closest('[data-f=date]')) { const d = $('[data-k=date]'); d.closest('details').open = true; d.focus(); d.showPicker && d.showPicker(); }
 });
 
 /* ---------- 사진 불러오기·끌기 ---------- */
@@ -582,7 +615,7 @@ $('#b-reset').onclick = () => { cf.hidden = false; $('#c-no').focus(); };
 $('#c-no').onclick = () => { cf.hidden = true; };
 cf.addEventListener('click', e => { if (e.target === cf) cf.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cf.hidden) cf.hidden = true; });
-$('#c-yes').onclick = () => { cf.hidden = true; S = clone(SAMPLE); syncFields(); schedule(true); toast('초기화했습니다'); };
+$('#c-yes').onclick = () => { cf.hidden = true; S = clone(SAMPLE); closePop(); syncFields(); schedule(true); toast('초기화했습니다'); };
 
 /* ---------- 편집기 폭 조절 ---------- */
 const appEl = document.querySelector('.app'), split = $('#split');
