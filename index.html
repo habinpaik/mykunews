@@ -164,14 +164,34 @@ body.exp .ph.vacant::after{display:none}
 body.exp .ph.house::after{display:none}
 body.clear #page{background:transparent;box-shadow:none}
 
+/* 모바일 전용 요소는 넓은 화면에서 숨김 */
+.mbar,.mtabs,.m-lay{display:none}
 @media (max-width:600px){
-  body{overflow:auto}
-  .app{grid-template-columns:1fr;height:auto}
+  /* 화면 = 위 바 + 지면 뷰어 + (꺼낸 섹션) + 아래 탭. 페이지 전체는 스크롤하지 않음 */
+  html,body{height:100%;overflow:hidden}
+  .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  .mbar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .mbar b{font-size:15px}
   .divider{display:none}
-  .desk{height:auto;padding:12px 12px 54px}
-  .panel{border-left:0;border-top:1px solid var(--line)}
-  .zoombar{position:absolute;left:12px;bottom:12px}   /* 화면 고정 대신 지면 미리보기(회색 바탕) 안, 지면 아래 */
-  .app>.bar{position:static;border-bottom:1px solid var(--line)}   /* 레이아웃 고르기는 지면 위로 (app.js에서 옮김) */
+  .desk{flex:1 1 auto;min-height:0;height:auto;padding:12px;overflow:auto;touch-action:pan-x pan-y}   /* 확대는 뷰어 안에서만 (두 손가락은 app.js) */
+  .desk .zoombar{position:sticky;left:8px;bottom:8px;width:max-content;margin-top:8px}
+  .panel{display:none;flex:none;max-height:min(55dvh,460px);overflow-y:auto;border-left:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+  body.m-open .panel{display:block}
+  body.m-open .panel.editing{height:min(55dvh,460px)}
+  .panel .bar{display:none}
+  html body .app .panel>details:not(.m-cur),html body .app .panel>.reset,html body .app .panel>.foot{display:none!important}
+  html body .app .panel>details.m-cur{display:block!important;border-bottom:0}
+  .panel>details.m-cur>summary{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--line)}
+  .panel>details.m-cur>summary::after{width:12px;height:12px;transform:none!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 1l8 8M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 1l8 8M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+  .m-lay .reset,.m-lay .foot{display:block;padding:0;margin-top:12px}
+  .mtabs{display:flex;flex:none;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .mtabs button{flex:1 1 0;min-width:0;min-height:48px;padding:0 2px;border:0;background:none;color:var(--ink);font:500 12px/1.2 "Noto Sans KR",sans-serif;position:relative;cursor:pointer;white-space:nowrap}
+  .mtabs button[aria-pressed=true]{background:var(--crim);color:#fff}
+  .mtabs button.over::after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+  .mtabs button[aria-pressed=true].over::after{background:#fff}
+  input,textarea,select,#pop-ed{font-size:16px}   /* 16px보다 작으면 iPhone이 입력칸을 누를 때 화면을 확대함 */
+  .btn{padding:9px 12px 11px}
+  #sheet .m-hl{background:rgba(0,154,205,.12);outline:.4mm solid rgba(0,154,205,.6);outline-offset:.4mm}
 }
 @media print{
   .overb{display:none!important}
@@ -190,6 +210,7 @@ body.clear #page{background:transparent;box-shadow:none}
 </head>
 <body data-l="r3">
 <div class="app">
+  <div class="mbar"><b>고대신문 1면 편집기</b><button class="btn" type="button" id="m-save">저장</button></div>
   <main class="desk" id="desk" aria-label="1면 미리보기">
     <div class="loading" id="loading">글꼴 불러오는 중…</div>
     <div class="wrap" id="wrap"><div id="page"></div></div>
@@ -202,6 +223,7 @@ body.clear #page{background:transparent;box-shadow:none}
       <h1>고대신문 1면 편집기</h1>
       <div class="lays" id="lays" role="group" aria-label="레이아웃"></div>
     </div>
+    <details class="m-lay" open><summary>레이아웃</summary><div class="sec" id="m-lays"></div></details>
 
     <details class="no-grad" open>
       <summary>면안내</summary>
@@ -266,6 +288,7 @@ body.clear #page{background:transparent;box-shadow:none}
     <div class="sec reset"><div class="btns"><button class="btn" id="b-reset">초기화하기</button></div></div>
     <div class="foot"><p>작업 내용은 이 브라우저에만 저장되며 서버로 전송되지 않습니다.</p></div>
   </aside>
+  <nav class="mtabs" id="mtabs" aria-label="편집 섹션"></nav>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="cf-t">
@@ -276,8 +299,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041600"></script>
+<script src="assets.js?v=202612041700"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041600"></script>
+<script src="app.js?v=202612041700"></script>
 </body>
 </html>

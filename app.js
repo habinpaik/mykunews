@@ -38,6 +38,7 @@ const LAY = {
         p2: { x: 193.8, y: 242.6, w: 117.2, h: 194.5 }, ad: false }
 };
 const ORDER = ['r2', 'b3', 'r3', 'two', 'grad'];   // 사진 크기 순
+const MQ = matchMedia('(max-width:600px)'), mobile = () => MQ.matches;   // 좁은 화면 = 모바일 구성
 const boxOf = k => k === 'ad' ? AD_BOX : LAY[S.layout][k];
 
 // 예시 본문: 원래 기사(고대신문 2035호)를 레이아웃마다 마지막 줄까지 채운 길이 (다음 면으로 이어지므로 문장 중간에서 끊김. 원문이 짧은 레이아웃은 몇 문장을 덧붙임)
@@ -163,7 +164,7 @@ function line(text, cls, x, base, pt, w, extra) {
 // 지면에서 바로 고치는 글자
 let CE = 'plaintext-only';
 try { const t = document.createElement('div'); t.contentEditable = 'plaintext-only'; if (t.contentEditable !== 'plaintext-only') CE = 'true'; } catch (e) { CE = 'true'; }
-function ed(e, key, fit) { e.contentEditable = CE; e.spellcheck = false; e.dataset.k = key; if (fit) e.dataset.fit = fit; return e; }
+function ed(e, key, fit) { e.contentEditable = mobile() ? 'false' : CE; e.spellcheck = false; e.dataset.k = key; if (fit) e.dataset.fit = fit; return e; }
 function span(cls, text, key) { const s = el('span', cls, null, sq(text)); if (key) ed(s, key); return s; }
 function chev(color) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -382,6 +383,7 @@ function setStat(id, r) {
   else { e.textContent = r.free ? `${r.free}줄 남음` : '꽉 참'; e.className = 'stat ok'; }
 }
 function showStats() {
+  if (typeof mTabs === 'function' && mobile()) mTabs();
   setStat('main', stat.main); setStat('side', stat.side); setStat('p1', stat.p1); setStat('p2', stat.p2);
   if (popKey) { const r = stat[popKey === 'body' ? 'main' : 'side']; const s = $('#st-' + (popKey === 'body' ? 'main' : 'side')); popSt.textContent = s.textContent; popSt.className = s.className; popSt.hidden = !r; }
 }
@@ -389,7 +391,7 @@ function showStats() {
 /* ---------- 화면 맞춤 ---------- */
 const wrap = $('#wrap'), desk = $('#desk');
 let zoom = null;                        // null = 화면 맞춤
-const fitK = () => Math.min(1, (desk.clientWidth - 48) / (SHEET.w * PX));
+const fitK = () => Math.min(1, (desk.clientWidth - (mobile() ? 24 : 48)) / (SHEET.w * PX));
 function fit() {
   const pw = SHEET.w * PX, ph = SHEET.h * PX, k = zoom ?? fitK();
   page.style.transform = `scale(${k})`; wrap.style.width = pw * k + 'px'; wrap.style.height = ph * k + 'px';
@@ -415,6 +417,15 @@ desk.addEventListener('wheel', e => {
   syncFields(); schedule(true);
 }, { passive: false });
 new ResizeObserver(fit).observe(desk);
+let pinch = null;
+const tdist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+desk.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = { d: tdist(e.touches), k: zoom ?? fitK() }; }, { passive: true });
+desk.addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  setZoom(pinch.k * tdist(e.touches) / pinch.d, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+}, { passive: false });
+desk.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
 
 /* ---------- 패널 ---------- */
 const laysEl = $('#lays');
@@ -465,6 +476,7 @@ function syncFields(except) {
     if (i.type === 'range') rangeUI(i);
   });
   laysEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.layout));
+  if (typeof mTabs === 'function') mTabs();
   document.querySelectorAll('[data-pick=p1],[data-pick=p2]').forEach(b => { b.textContent = S[b.dataset.pick].src ? '사진 바꾸기' : '사진 불러오기'; });
   document.querySelectorAll('.bodyprev .txt').forEach(t => { t.textContent = get(t.parentNode.dataset.open) || ''; });
   document.querySelectorAll('textarea.auto').forEach(t => { if (t.offsetParent) grow(t); });
@@ -521,10 +533,6 @@ page.addEventListener('focusout', e => { if (e.target.isContentEditable && dirty
 // 본문은 편집기 자리를 덮는 편집창에서 (지면 본문이나 편집기의 본문 미리보기를 누르면 뜸)
 // 편집창은 문단마다 한 블록: Enter 한 번 = 새 문단, 문단 사이 간격은 서식(margin)으로만 띄움. 저장은 문단 사이 줄바꿈 하나
 const panel = $('.panel'), edit = $('#edit'), popEd = $('#pop-ed'), popSt = $('#pop-st');
-// 좁은 화면(모바일): 레이아웃 고르는 칸(.bar)을 지면 위로 옮기고, 넓어지면 편집기 맨 위로 되돌림
-{ const bar = $('.bar'), app = $('.app'), mq = matchMedia('(max-width:600px)');
-  const place = () => { if (mq.matches) { if (bar.parentNode !== app) app.insertBefore(bar, app.firstChild); } else if (bar.parentNode !== panel) panel.insertBefore(bar, edit.nextSibling); };
-  place(); mq.addEventListener('change', place); }
 let popKey = null;
 try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
 function edFill(text) {
@@ -541,13 +549,14 @@ function openPop(key) {
   popKey = key === 'sbody' || key === 'side.body' ? 'side.body' : 'body';
   edFill(get(popKey));
   $('#pop-t').textContent = popKey === 'body' ? '톱기사 본문' : '사이드 본문';
+  if (mobile()) mOpen(secOf(popKey === 'body' ? 'body' : 'side.body'), true);
   panel.classList.add('editing'); edit.hidden = false; panel.scrollTop = 0;
   document.body.dataset.edit = popKey === 'body' ? 'body' : 'sbody';   // 지면의 해당 본문 위에 '편집창에서 수정' 표시
   if (panel.getBoundingClientRect().top > innerHeight / 2) panel.scrollIntoView({ block: 'start' });   // 좁은 화면: 편집기가 지면 아래에 있음
   showStats(); popEd.focus({ preventScroll: true }); popEd.scrollTop = 0;
   const r = document.createRange(); r.setStart(popEd.firstChild, 0); r.collapse(true); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
 }
-function closePop() { if (edit.hidden) return; edit.hidden = true; panel.classList.remove('editing'); delete document.body.dataset.edit; popKey = null; syncFields(); }
+function closePop() { if (edit.hidden) return; edit.hidden = true; panel.classList.remove('editing'); delete document.body.dataset.edit; popKey = null; syncFields(); if (mobile() && !mCur) mClose(); }
 $('#pop-x').onclick = closePop;
 // 지면에서 다른 글을 바로 고치기 시작하면 본문 편집창은 닫음 (두 곳을 동시에 편집 중인 것처럼 보이지 않게)
 page.addEventListener('focusin', e => { if (e.target.isContentEditable) closePop(); });
@@ -573,8 +582,71 @@ document.querySelectorAll('.bodyprev').forEach(d => {
 });
 page.addEventListener('click', e => {
   const f = e.target.closest('.flow'); if (f) { openPop(f.dataset.f); return; }
+  if (mobile()) { const t = e.target.closest('#sheet [data-k]'); if (t) { mField(t.dataset.k); return; } }
   if (e.target.closest('[data-f=date]')) { const d = $('[data-k=date]'); d.closest('details').open = true; d.focus(); d.showPicker && d.showPicker(); }
 });
+
+/* ---------- 모바일: 아래 탭으로 섹션을 하나씩 꺼내 쓰기 ---------- */
+const mtabs = $('#mtabs'), mLay = $('.m-lay');
+let mCur = null, mTabsFor = null;
+const secName = d => d.querySelector('summary').textContent.trim();
+const secOf = k => { const f = panel.querySelector(`[data-k="${k}"],[data-open="${k}"]`); return f && f.closest('details'); };
+const secShown = d => d.classList.contains('only-grad') ? S.layout === 'grad' : d.classList.contains('no-grad') ? S.layout !== 'grad' : true;
+function mSecs() { return [mLay, ...[...panel.querySelectorAll(':scope>details')].filter(d => d !== mLay && secName(d) !== '내보내기' && secShown(d))]; }
+// 섹션을 열 때 지면에서 보여 줄 곳
+const SEC_AT = { '면안내': '[data-k="nav.0"]', '톱기사': '[data-k="top"],[data-k="top2.0"]', '사진': '[data-ph=p1]', '오른쪽 사진': '[data-ph=p2]', '사이드': '[data-k="side.t.0"],[data-k="side.one"]', '광고': '[data-ph=ad]' };
+function mShow(el) { if (!el) return; requestAnimationFrame(() => el.scrollIntoView({ block: 'center', inline: 'nearest' })); }
+function mTabs() {
+  if (!mobile()) return;
+  const secs = mSecs(), key = S.layout;
+  if (mTabsFor !== key || mtabs.childElementCount !== secs.length) {
+    mTabsFor = key; mtabs.textContent = '';
+    secs.forEach(d => { const b = el('button', null, null, secName(d)); b.type = 'button'; b.onclick = () => (mCur === d ? mClose() : mOpen(d)); b._sec = d; mtabs.appendChild(b); });
+    if (mCur && !secs.includes(mCur)) mClose();
+  }
+  mtabs.querySelectorAll('button').forEach(b => {
+    b.setAttribute('aria-pressed', b._sec === mCur);
+    const n = secName(b._sec), over = n === '톱기사' ? stat.main && stat.main.rest : n === '사이드' ? stat.side && stat.side.rest : n === '사진' ? stat.p1 > 0 : n === '오른쪽 사진' ? stat.p2 > 0 : 0;
+    b.classList.toggle('over', !!over);
+  });
+}
+function mOpen(d, keepPop) {
+  if (!d) return;
+  if (!keepPop && !edit.hidden) closePop();
+  if (mCur) mCur.classList.remove('m-cur');
+  mCur = d; d.classList.add('m-cur'); d.open = true;
+  document.body.classList.add('m-open'); panel.scrollTop = 0; mTabs();
+  const at = SEC_AT[secName(d)]; mShow(at && sheet.querySelector(at));
+}
+function mClose() {
+  if (!edit.hidden) { edit.hidden = true; panel.classList.remove('editing'); delete document.body.dataset.edit; popKey = null; }
+  if (mCur) mCur.classList.remove('m-cur'); mCur = null;
+  document.body.classList.remove('m-open'); mTabs();
+}
+// 지면의 글을 누르면: 그 글이 있는 섹션을 꺼내고 해당 칸에 커서
+function mField(k) {
+  const f = panel.querySelector(`[data-k="${k}"]`); if (!f) return;
+  mOpen(f.closest('details'));
+  f.focus({ preventScroll: true }); requestAnimationFrame(() => f.scrollIntoView({ block: 'nearest' }));
+}
+panel.addEventListener('click', e => {   // 꺼낸 섹션의 제목 줄(×)을 누르면 닫음
+  if (!mobile()) return; const sm = e.target.closest('summary'); if (sm && sm.parentNode === mCur) { e.preventDefault(); mClose(); }
+});
+// 섹션 칸에 커서가 들어가면 지면의 같은 글을 파랗게 표시하고 보이게
+panel.addEventListener('focusin', e => {
+  if (!mobile()) return; const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  sheet.querySelectorAll('.m-hl').forEach(x => x.classList.remove('m-hl'));
+  const t = sheet.querySelectorAll(`[data-k="${k}"]`); t.forEach(x => x.classList.add('m-hl')); mShow(t[0]);
+});
+panel.addEventListener('focusout', () => { sheet.querySelectorAll('.m-hl').forEach(x => x.classList.remove('m-hl')); });
+// 넓은 화면 ↔ 좁은 화면: 레이아웃 버튼·초기화를 제자리로 옮기고 다시 그림
+function mPlace() {
+  const lays = $('#lays'), reset = $('.panel .reset') || mLay.querySelector('.reset'), foot = $('.panel .foot') || mLay.querySelector('.foot');
+  if (mobile()) { $('#m-lays').append(lays); mLay.append(reset, foot); }
+  else { $('.bar').append(lays); panel.append(reset, foot); mClose(); }
+  mTabsFor = null; mTabs(); zoom = null; fit(); schedule(true);
+}
+MQ.addEventListener('change', mPlace);
 
 /* ---------- 사진 불러오기·끌기 ---------- */
 const pick = $('#imgpick'); let pickKey = 'p1';
@@ -624,6 +696,13 @@ async function save(name, blob) {
     catch (err) { if (err && err.code !== 'declined') toast('이 화면에서는 저장할 수 없습니다'); }
     return;
   }
+  if (mobile() && navigator.canShare) {
+    const file = new File([blob], name, { type: blob.type });
+    if (navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: '고대신문 1면' }); } catch (err) { if (err && err.name !== 'AbortError') toast('공유하지 못했습니다'); }
+      return;
+    }
+  }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
@@ -638,7 +717,9 @@ async function capture(clear) {
   } finally { document.body.classList.remove('exp', 'clear'); }
 }
 async function busy(btn, fn) { btn.disabled = true; const t = btn.textContent; btn.textContent = '만드는 중…'; try { await fn(); } catch (e) { console.error(e); toast('내보내기에 실패했습니다'); } finally { btn.disabled = false; btn.textContent = t; } }
-$('#b-png').onclick = e => busy(e.currentTarget, async () => { const c = await capture(true); const b = await new Promise(r => c.toBlob(r, 'image/png')); await save(fname('png'), b); });
+const savePNG = e => busy(e.currentTarget, async () => { const c = await capture(true); const b = await new Promise(r => c.toBlob(r, 'image/png')); await save(fname('png'), b); });
+$('#b-png').onclick = savePNG;
+$('#m-save').onclick = savePNG;   // 모바일 위 바의 '저장'
 let framed = true; try { framed = window.self !== window.top; } catch (e) {}
 if (!framed) $('#b-print').hidden = false;
 $('#b-print').onclick = () => window.print();
@@ -672,7 +753,7 @@ Promise.all(['12px CKg', '12px CKm', '12px CNm', '400 12px PR', '600 12px PR'].m
 }).then(saved => {
   if (saved) { try { S = merge(JSON.parse(saved)); } catch (e) {} }
   freshSamples(S);
-  syncFields(); $('#loading').remove(); render();
+  syncFields(); $('#loading').remove(); if (mobile()) mPlace(); render();
 });
 document.addEventListener('toggle', e => { if (e.target.open) e.target.querySelectorAll('textarea.auto').forEach(grow); }, true);
 window.__kf = { render, S: () => S, set: o => { Object.assign(S, o); syncFields(); render(); } };
