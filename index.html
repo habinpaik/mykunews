@@ -49,8 +49,8 @@ body{margin:0;background:var(--desk);color:var(--ink);font:12px/1.45 "Noto Sans 
 details{border-bottom:1px solid var(--line)}
 summary{list-style:none;cursor:pointer;padding:8px 12px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
-details[open] summary::after{transform:rotate(225deg)}
+summary::after{content:"";flex:none;width:10px;height:6px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.75.75 5 5.25 9.25.75' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.75.75 5 5.25 9.25.75' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;transition:transform .15s}
+details[open] summary::after{transform:rotate(180deg)}
 .sec{padding:0 12px 10px;display:grid;gap:6px}
 label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
 input,textarea,select{font:12px/1.45 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--field);border:0;border-radius:0;padding:4px 7px;width:100%}
@@ -81,9 +81,10 @@ label.v{display:grid;gap:2px}
 .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink)}
 .chk input{width:14px;height:14px}
 .btns{display:flex;flex-wrap:wrap;gap:4px}
-.btn{font:500 12px/1.45 "Noto Sans KR",sans-serif;padding:3px 8px;border-radius:0;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.btn{font:500 12px/1.45 "Noto Sans KR",sans-serif;padding:2px 6px 4px;border-radius:0;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--crim);border-color:var(--crim);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
+.btn:hover:not(:disabled),.btn:focus-visible,.zoombar button:hover,.zoombar button:focus-visible{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
 .zoombar{position:fixed;left:12px;bottom:12px;z-index:6;display:flex;background:var(--panel);border:1px solid var(--line)}
 .zoombar button{font:500 12px/1 "Noto Sans KR",sans-serif;color:var(--ink);background:none;border:0;border-right:1px solid var(--line);padding:6px 10px;cursor:pointer;min-width:30px}
 .zoombar button:last-child{border-right:0}
@@ -135,12 +136,12 @@ span[contenteditable]:empty{display:inline-block;min-width:5mm;background:rgba(1
 #edit header .stat[hidden]+.x{margin-left:auto}
 #edit .x{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;width:26px;height:26px;padding:0;cursor:pointer}
 #pop-ed{flex:1;min-height:200px;overflow-y:auto;background:var(--field);padding:6px 8px;font:12px/1.6 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);white-space:pre-wrap;word-break:break-all}
-#pop-ed:focus{outline:2px solid var(--crim);outline-offset:1px}
+#pop-ed:focus,#pop-ed:hover{outline:2px solid var(--crim)!important;outline-offset:1px!important;background:var(--field)!important}
 #pop-ed p{margin:0 0 1em}
 .f:has(.bodyprev)>span{align-self:start;padding-top:4px}
 .bodyprev{position:relative;cursor:pointer;background:var(--field);padding:4px 7px}
 .bodyprev .txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;white-space:pre-line;line-height:1.45;color:var(--mute);opacity:.7}
-.bodyprev .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;padding:5px 12px;background:var(--panel);border-color:var(--mute);pointer-events:none}
+.bodyprev .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none}
 .bodyprev:hover .btn,.bodyprev:focus-visible .btn{background:var(--crim);border-color:var(--crim);color:#fff}
 [contenteditable]:hover{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.4mm}
 #page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.6mm}
@@ -183,7 +184,7 @@ body.clear #page{background:transparent;box-shadow:none}
   </main>
   <div class="divider" id="split" role="separator" aria-orientation="vertical" aria-label="편집기 폭 조절" tabindex="0"></div>
   <aside class="panel" aria-label="편집 패널">
-    <div id="edit" hidden role="region" aria-label="본문 편집"><header><span id="pop-t">본문</span><span class="stat" id="pop-st" hidden></span><button class="x" id="pop-x" type="button" aria-label="편집기로 돌아가기" title="편집기로 돌아가기 (Esc)">×</button></header><div id="pop-ed" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true"></div><p class="hint">줄 앞에 #을 붙이면 부제로 표시됩니다.</p></div>
+    <div id="edit" hidden role="region" aria-label="본문 편집"><header><span id="pop-t">본문</span><span class="stat" id="pop-st" hidden></span><button class="x" id="pop-x" type="button" aria-label="편집기로 돌아가기" title="편집기로 돌아가기 (Esc)">×</button></header><p class="hint">줄 앞에 #을 붙이면 부제로 표시됩니다.</p><div id="pop-ed" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true"></div></div>
     <div class="bar">
       <h1>고대신문 1면 편집기</h1>
       <div class="lays" id="lays" role="group" aria-label="레이아웃"></div>
@@ -202,7 +203,6 @@ body.clear #page{background:transparent;box-shadow:none}
         <div class="f"><span>부제</span><div class="stack"><input data-k="sub.0" aria-label="부제 1행" placeholder="1행"><input data-k="sub.1" aria-label="부제 2행" placeholder="2행"><input data-k="sub.2" aria-label="부제 3행" placeholder="3행"></div></div>
         <div class="f"><span>본문</span><div class="bodyprev" data-open="body" tabindex="0" role="button" aria-label="톱기사 본문 수정하기"><div class="txt"></div><span class="btn" aria-hidden="true">클릭해서 수정하기</span></div></div>
         <div class="statrow"><span class="stat" id="st-main"></span></div>
-        <p class="hint ind">줄 앞에 #을 붙이면 부제로 표시됩니다.</p>
         <div class="f"><span>기자 이름</span><input data-k="by.n" aria-label="기자 이름"></div>
         <div class="f"><span>이메일</span><div class="em"><input data-k="by.e" aria-label="이메일 아이디"><span>@</span></div></div>
       </div>
@@ -243,7 +243,7 @@ body.clear #page{background:transparent;box-shadow:none}
       <summary>내보내기</summary>
       <div class="sec">
         <div class="btns">
-          <button class="btn pri" id="b-png">PNG</button>
+          <button class="btn" id="b-png">PNG</button>
           <button class="btn" id="b-print" hidden>PDF</button>
         </div>
         <p class="hint" id="exp-hint">해상도: 약 240dpi</p>
@@ -263,8 +263,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041400"></script>
+<script src="assets.js?v=202612041420"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041400"></script>
+<script src="app.js?v=202612041420"></script>
 </body>
 </html>
