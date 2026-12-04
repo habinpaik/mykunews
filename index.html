@@ -202,7 +202,7 @@ body.clear #page{background:transparent;box-shadow:none}
   body.m-typing .panel{height:auto;max-height:45%}
   body.m-typing .panel.editing{height:50%;max-height:none}
   body.m-typing .panel>details.m-cur>summary{display:none}
-  body.m-typing .panel>details.m-cur .sec>:not(.m-row){display:none}
+  html body.m-typing .app .panel>details.m-cur .sec>:not(.m-row){display:none!important}   /* 레이아웃별로 보이는 줄(.only-*)은 !important라 이것도 !important */
   body.m-typing .panel>details.m-cur .sec{padding-top:10px}
   .panel{position:relative}
   .mdone{width:40px;height:36px;padding:0;border:0;background:var(--crim);color:#fff;cursor:pointer;place-items:center}
@@ -324,8 +324,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041950"></script>
+<script src="assets.js?v=202612042000"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041950"></script>
+<script src="app.js?v=202612042000"></script>
 </body>
 </html>
