@@ -192,6 +192,13 @@ function fitX(e) {
   return true;
 }
 // 캡션: 넘치면 캡션 본문만 빨간 테두리, 넘치는 글자 수를 돌려준다
+// 넘침 표시: 지면에 'N자 넘침'을 빨간 딱지로 (x, y = 딱지의 오른쪽 아래 모서리, mm)
+function overBadge(id, n, x, y) {
+  const old = sheet.querySelector(`.overb[data-for="${id}"]`); if (old) old.remove();
+  if (!n) return;
+  const b = el('div', 'overb', { left: mm(x), top: mm(y) }, `${n}자 넘침`); b.dataset.for = id; sheet.appendChild(b);
+}
+const capBadge = (c, n) => overBadge(c.dataset.key, n, parseFloat(c.style.left) + parseFloat(c.style.width), parseFloat(c.style.top));
 function capCheck(c) {
   const fits = () => c.scrollHeight <= c.clientHeight + 1;
   const t = c.querySelector('.cbody'); if (t) t.classList.remove('over-x');
@@ -265,7 +272,7 @@ function photo(key, P) {
     cap.append(span('kgb', d.ct, key + '.ct'), span('cbody', d.c, key + '.c'), cr);
     put(cap, P.x, P.y + P.h + 4.5 - off(9.2, LH), P.w, LH * n);
   }
-  const ok = capCheck(cap);
+  const ok = capCheck(cap); capBadge(cap, ok);   // 캡션이 넘치면 캡션 오른쪽 위에
   if (P.rb) rule(P.x, P.x + P.w, P.rb, 0.3);
   return ok;
 }
@@ -321,6 +328,8 @@ function flowArticle(frames, text, grid, opt) {
   });
   const rest = q.reduce((a, p) => a + p.t.length, 0);
   if (rest) page.querySelectorAll(`.flow[data-f=${opt.f}]`).forEach(f => f.classList.add('over-x'));   // 넘치면 기사 전체 단에 빨간 테두리
+  if (rest) { const fs = sheet.querySelectorAll(`.flow[data-f=${opt.f}]`), f = fs[fs.length - 1];   // 마지막 단 오른쪽 아래에 넘친 글자 수
+    overBadge(opt.f, rest, parseFloat(f.style.left) + parseFloat(f.style.width), parseFloat(f.style.top) + parseFloat(f.style.height)); }
   return { rest, free: Math.max(0, cap - used) };
 }
 function subhead(x, base, key) {
@@ -498,7 +507,7 @@ function onPageInput(t) {
   set(k, sq(v)); dirty = true;
   syncFields();
   if (t.dataset.fit) fitX(t);
-  const c = t.closest('.cap'); if (c) { const k = c.dataset.key; stat[k] = capCheck(c); setStat(k, stat[k]); }
+  const c = t.closest('.cap'); if (c) { const k = c.dataset.key; stat[k] = capCheck(c); setStat(k, stat[k]); capBadge(c, stat[k]); }
 }
 // 세 번 누르면 누른 칸의 글만 전부 선택 (캡션 설명을 세 번 눌렀는데 캡션 제목이 잡히던 문제)
 page.addEventListener('mousedown', e => {

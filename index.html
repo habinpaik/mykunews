@@ -150,6 +150,8 @@ body.exp #sheet .flow::after{display:none!important}
 [contenteditable]:hover{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.4mm}
 #page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.6mm}
 .over-x{outline:.5mm solid var(--warn)!important;outline-offset:.6mm}
+.overb{position:absolute;transform:translate(-100%,-100%);background:var(--warn);color:#fff;font:700 3.2mm/1 "Noto Sans KR",sans-serif;padding:.8mm 1.4mm 1.1mm;white-space:nowrap;z-index:4;pointer-events:none}
+body.exp .overb{display:none}
 .mark{position:absolute;width:3.2mm;height:3.2mm;background:var(--warn);color:#fff;font:700 3mm/3.2mm sans-serif;text-align:center}
 body.exp .hit:hover,body.exp .over-x,body.exp .flow{outline:none!important}
 body.exp [contenteditable]{background:none!important;box-shadow:none!important;outline:none!important}
@@ -170,6 +172,7 @@ body.clear #page{background:transparent;box-shadow:none}
   .panel{border-left:0;border-top:1px solid var(--line)}
 }
 @media print{
+  .overb{display:none!important}
   #sheet .flow::after{display:none!important}
   #sheet .flow{background:none!important}
   html,body{background:#fff;overflow:visible;height:auto}
@@ -271,8 +274,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041530"></script>
+<script src="assets.js?v=202612041545"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041530"></script>
+<script src="app.js?v=202612041545"></script>
 </body>
 </html>
