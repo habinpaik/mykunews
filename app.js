@@ -696,6 +696,8 @@ panel.addEventListener('focusin', e => {
   const r = e.target.closest('.f'); if (r) r.classList.add('m-row');
   document.body.classList.add('m-typing');
 });
+// ✓: 입력을 마치고 키보드를 내림 (누르는 순간 포커스를 뺏기지 않게 pointerdown에서 막음)
+['#m-done', '#pop-done'].forEach(q => { const b = $(q); b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = () => { const a = document.activeElement; if (a && a.blur) a.blur(); }; });
 panel.addEventListener('focusout', () => setTimeout(() => {
   if (typing(document.activeElement) && panel.contains(document.activeElement)) return;   // 다음 칸으로 옮긴 경우
   document.body.classList.remove('m-typing'); panel.querySelectorAll('.m-row').forEach(r => r.classList.remove('m-row'));
