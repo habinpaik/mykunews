@@ -182,9 +182,9 @@ body.clear #page{background:transparent;box-shadow:none}
   .panel .bar{display:none}
   html body .app .panel>details:not(.m-cur),html body .app .panel>.reset,html body .app .panel>.foot{display:none!important}
   html body .app .panel>details.m-cur{display:block!important;border-bottom:0}
-  .panel>details.m-cur>summary{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--line)}
-  .panel>details.m-cur>summary::after{width:12px;height:12px;transform:none!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 1l8 8M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 1l8 8M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-  .m-lay .foot{display:block;padding:0;margin-top:12px}
+  .panel>details.m-cur>summary{position:sticky;top:0;z-index:3;background:var(--panel)}
+  .panel>details.m-cur>summary::after{transform:none!important}   /* 피시와 같은 화살표, 아래를 가리킴 = 누르면 내려감 */
+  .m-lay .foot{display:block}
   .mtabs{display:flex;flex:none;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
   .mtabs button{flex:1 1 0;min-width:0;min-height:48px;padding:0 2px;border:0;background:none;color:var(--ink);font:500 12px/1.2 "Noto Sans KR",sans-serif;position:relative;cursor:pointer;white-space:nowrap}
   .mtabs button[aria-pressed=true]{background:var(--crim);color:#fff}
@@ -300,8 +300,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041715"></script>
+<script src="assets.js?v=202612041740"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041715"></script>
+<script src="app.js?v=202612041740"></script>
 </body>
 </html>

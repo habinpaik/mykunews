@@ -549,7 +549,7 @@ function openPop(key) {
   popKey = key === 'sbody' || key === 'side.body' ? 'side.body' : 'body';
   edFill(get(popKey));
   $('#pop-t').textContent = popKey === 'body' ? '톱기사 본문' : '사이드 본문';
-  if (mobile()) mOpen(secOf(popKey === 'body' ? 'body' : 'side.body'), true);
+  if (mobile()) { mOpen(secOf(popKey === 'body' ? 'body' : 'side.body'), true); mZoom(sheet.querySelectorAll(`.flow[data-f=${popKey === 'body' ? 'body' : 'sbody'}]`), true); }
   panel.classList.add('editing'); edit.hidden = false; panel.scrollTop = 0;
   document.body.dataset.edit = popKey === 'body' ? 'body' : 'sbody';   // 지면의 해당 본문 위에 '편집창에서 수정' 표시
   if (panel.getBoundingClientRect().top > innerHeight / 2) panel.scrollIntoView({ block: 'start' });   // 좁은 화면: 편집기가 지면 아래에 있음
@@ -595,7 +595,36 @@ const secShown = d => d.classList.contains('only-grad') ? S.layout === 'grad' : 
 function mSecs() { return [mLay, ...[...panel.querySelectorAll(':scope>details')].filter(d => d !== mLay && secName(d) !== '내보내기' && secShown(d))]; }
 // 섹션을 열 때 지면에서 보여 줄 곳
 const SEC_AT = { '면안내': '[data-k="nav.0"]', '톱기사': '[data-k="top"],[data-k="top2.0"]', '사진': '[data-ph=p1]', '오른쪽 사진': '[data-ph=p2]', '사이드': '[data-k="side.t.0"],[data-k="side.one"]', '광고': '[data-ph=ad]' };
-function mShow(el) { if (!el) return; requestAnimationFrame(() => el.scrollIntoView({ block: 'center', inline: 'nearest' })); }
+// 고치는 곳을 따라 지면을 부드럽게 확대하고, 다 고치면(섹션을 닫으면) 다시 맞춤으로 축소
+let zAnim = 0;
+function animZoom(kTo, focus, done) {
+  const k0 = zoom ?? fitK(), vw = desk.clientWidth, vh = desk.clientHeight;
+  const c0 = { x: (desk.scrollLeft + vw / 2 - wrap.offsetLeft) / k0, y: (desk.scrollTop + vh / 2 - wrap.offsetTop) / k0 };
+  const c1 = focus || c0, t0 = performance.now(), D = 320, id = ++zAnim;
+  const step = now => {
+    if (id !== zAnim) return;
+    const t = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - t, 3), k = k0 + (kTo - k0) * e;
+    zoom = k; fit();
+    desk.scrollLeft = wrap.offsetLeft + (c0.x + (c1.x - c0.x) * e) * k - vw / 2;
+    desk.scrollTop = wrap.offsetTop + (c0.y + (c1.y - c0.y) * e) * k - vh / 2;
+    if (t < 1) requestAnimationFrame(step); else if (done) done();
+  };
+  requestAnimationFrame(step);
+}
+// els: 지면 요소들. 그 영역이 뷰어에 꽉 차게 (wide: 폭에만 맞추고 윗부분부터 보여 줌 — 본문처럼 긴 것)
+function mZoom(els, wide) {
+  els = [...els].filter(Boolean); if (!els.length) { mUnzoom(); return; }
+  requestAnimationFrame(() => requestAnimationFrame(() => {   // 섹션이 올라와 뷰어 크기가 바뀐 뒤에 계산
+    const k = zoom ?? fitK(), pr = page.getBoundingClientRect();
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    els.forEach(e => { const r = e.getBoundingClientRect(); x0 = Math.min(x0, (r.left - pr.left) / k); y0 = Math.min(y0, (r.top - pr.top) / k); x1 = Math.max(x1, (r.right - pr.left) / k); y1 = Math.max(y1, (r.bottom - pr.top) / k); });
+    const vw = desk.clientWidth - 24, vh = desk.clientHeight - 24;
+    let kt = wide ? vw / (x1 - x0) : Math.min(vw / (x1 - x0), vh / (y1 - y0));
+    kt = Math.max(fitK(), Math.min(2.5, kt));
+    animZoom(kt, { x: (x0 + x1) / 2, y: wide ? y0 + (desk.clientHeight / 2 - 12) / kt : (y0 + y1) / 2 });
+  }));
+}
+function mUnzoom() { if (zoom == null) return; animZoom(fitK(), null, () => { zoom = null; fit(); }); }
 function mTabs() {
   if (!mobile()) return;
   const secs = mSecs(), key = S.layout;
@@ -616,12 +645,13 @@ function mOpen(d, keepPop) {
   if (mCur) mCur.classList.remove('m-cur');
   mCur = d; d.classList.add('m-cur'); d.open = true;
   document.body.classList.add('m-open'); panel.scrollTop = 0; mTabs();
-  const at = SEC_AT[secName(d)]; mShow(at && sheet.querySelector(at));
+  d.querySelectorAll('textarea.auto').forEach(grow);   // 숨어 있던 칸은 높이를 못 쟀으니 지금 맞춤 (캡션이 쓴 만큼 줄바꿈)
+  if (!keepPop) { const at = SEC_AT[secName(d)]; mZoom(at ? [sheet.querySelector(at)] : []); }
 }
 function mClose() {
   if (!edit.hidden) { edit.hidden = true; panel.classList.remove('editing'); delete document.body.dataset.edit; popKey = null; }
   if (mCur) mCur.classList.remove('m-cur'); mCur = null;
-  document.body.classList.remove('m-open'); mTabs();
+  document.body.classList.remove('m-open'); mTabs(); mUnzoom();
 }
 // 지면의 글을 누르면: 그 글이 있는 섹션을 꺼내고 해당 칸에 커서
 function mField(k) {
@@ -636,7 +666,7 @@ panel.addEventListener('click', e => {   // 꺼낸 섹션의 제목 줄(×)을 �
 panel.addEventListener('focusin', e => {
   if (!mobile()) return; const k = e.target.dataset && e.target.dataset.k; if (!k) return;
   sheet.querySelectorAll('.m-hl').forEach(x => x.classList.remove('m-hl'));
-  const t = sheet.querySelectorAll(`[data-k="${k}"]`); t.forEach(x => x.classList.add('m-hl')); mShow(t[0]);
+  const t = sheet.querySelectorAll(`[data-k="${k}"]`); t.forEach(x => x.classList.add('m-hl')); mZoom(t);
 });
 panel.addEventListener('focusout', () => { sheet.querySelectorAll('.m-hl').forEach(x => x.classList.remove('m-hl')); });
 // 넓은 화면 ↔ 좁은 화면: 레이아웃 버튼·초기화를 제자리로 옮기고 다시 그림
