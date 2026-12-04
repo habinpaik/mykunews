@@ -19,7 +19,7 @@ LAYOUT: 왼쪽 지면(화면 맞춤), 오른쪽 380px 패널. 900px 아래에서
 @font-face{font-family:CNm;src:url(fonts/ChosunNm.woff2) format("woff2");font-display:block}
 @font-face{font-family:PR;font-weight:400;src:url(fonts/Pretendard-Regular.woff2) format("woff2");font-display:block}
 @font-face{font-family:PR;font-weight:600;src:url(fonts/Pretendard-SemiBold.woff2) format("woff2");font-display:block}
-:root{color-scheme:light dark;--desk:light-dark(#d6d6d3,#26272a);--panel:light-dark(#ffffff,#18191b);--ink:light-dark(#1d1d1f,#ececec);--mute:light-dark(#6b6b70,#9a9aa0);--line:light-dark(#2b2b2d,#cfcfcf);--track:light-dark(#cfcfcf,#555);--field:light-dark(#f6f6f4,#222327);--crim:#8b0029;--warn:#8b0029;--ok:light-dark(#2f6b3a,#7fc28a)}
+:root{color-scheme:light dark;--desk:light-dark(#fff1f1,#2a000b);--panel:light-dark(#fffafb,#1d1d1d);--ink:light-dark(#1d1d1d,#fffafb);--mute:light-dark(#6b6b70,#a39a9c);--line:light-dark(#1d1d1d,#fff1f1);--track:light-dark(#f3cfd8,#5a2a37);--field:light-dark(#fff1f1,#2a000b);--crim:#ff205c;--warn:#ff205c;--ok:light-dark(#2f6b3a,#7fc28a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -127,7 +127,7 @@ body:not([data-l=grad]) details.no-grad,body[data-l=grad] details.only-grad{disp
 .hit{cursor:text}
 [contenteditable]{outline:none;cursor:text}
 [contenteditable]:focus{background:rgba(0,154,205,.12);outline:.4mm solid rgba(0,154,205,.6)!important;outline-offset:.4mm}
-span[contenteditable]:empty{display:inline-block;min-width:5mm;background:rgba(139,0,41,.08)}
+span[contenteditable]:empty{display:inline-block;min-width:5mm;background:rgba(255,32,92,.08)}
 .panel.editing>:not(#edit){display:none!important}
 #edit{display:flex;flex-direction:column;gap:10px;height:100%;min-height:60vh;box-sizing:border-box;padding:12px}
 #edit[hidden]{display:none}
@@ -147,8 +147,8 @@ body.exp #sheet .flow::after{display:none!important}
 .bodyprev .txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;white-space:pre-line;line-height:1.45;color:var(--mute);opacity:.7}
 .bodyprev .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none}
 .bodyprev:hover .btn,.bodyprev:focus-visible .btn{background:var(--crim);border-color:var(--crim);color:#fff}
-[contenteditable]:hover{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.4mm}
-#page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.6mm}
+[contenteditable]:hover{outline:.4mm solid rgba(255,32,92,.35);outline-offset:.4mm}
+#page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(255,32,92,.35);outline-offset:.6mm}
 .over-x{outline:.5mm solid var(--warn)!important;outline-offset:.6mm}
 .overb{position:absolute;transform:translate(-100%,-100%);background:var(--warn);color:#fff;font:700 3.2mm/1 "Noto Sans KR",sans-serif;padding:.8mm 1.4mm 1.1mm;white-space:nowrap;z-index:4;pointer-events:none}
 body.exp .overb{display:none}
@@ -299,8 +299,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041815"></script>
+<script src="assets.js?v=202612041830"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041815"></script>
+<script src="app.js?v=202612041830"></script>
 </body>
 </html>
