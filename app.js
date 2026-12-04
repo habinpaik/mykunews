@@ -693,7 +693,8 @@ const typing = t => t && (t.id === 'pop-ed' || t.tagName === 'TEXTAREA' || (t.ta
 panel.addEventListener('focusin', e => {
   if (!mobile() || !typing(e.target)) return;
   panel.querySelectorAll('.m-row').forEach(r => r.classList.remove('m-row'));
-  const r = e.target.closest('.f'); if (r) r.classList.add('m-row');
+  const r = e.target.closest('.f');
+  if (r) { r.classList.add('m-row'); const b = $('#m-done'); r.appendChild(b); b.style.height = Math.min(e.target.offsetHeight, 44) + 'px'; }   // ✓를 고치는 줄 오른쪽에, 입력칸과 같은 높이로
   document.body.classList.add('m-typing');
 });
 // ✓: 입력을 마치고 키보드를 내림 (누르는 순간 포커스를 뺏기지 않게 pointerdown에서 막음)

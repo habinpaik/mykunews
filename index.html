@@ -24,7 +24,7 @@ LAYOUT: 왼쪽 지면(화면 맞춤), 오른쪽 380px 패널. 900px 아래에서
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--desk);color:var(--ink);font:12px/1.45 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 1px var(--pw,320px);height:100vh}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 1px var(--pw,320px);height:100vh;height:100dvh}
 .divider{position:relative;z-index:7;cursor:col-resize;background:var(--line);touch-action:none}
 .divider::before{content:"";position:absolute;top:0;bottom:0;left:-5px;right:-5px}
 .divider:hover,.divider.on,.divider:focus-visible{background:var(--crim);outline:none}
@@ -44,7 +44,7 @@ body{margin:0;background:var(--desk);color:var(--ink);font:12px/1.45 "Noto Sans 
 .bar h1{font-size:14px;margin:0 0 8px;font-weight:700}
 .lays{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .lays button{font:500 12px/1.45 "Noto Sans KR",sans-serif;padding:2px 6px 4px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:0;cursor:pointer}
-.lays button[aria-pressed=true],.lays button:hover,.lays button:focus-visible{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
+.lays button[aria-pressed=true],.lays button:focus-visible{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
 .lays svg{display:block;margin:0 auto 2px;width:16px;height:23px}
 details{border-bottom:1px solid var(--line)}
 summary{list-style:none;cursor:pointer;padding:8px 12px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -84,7 +84,7 @@ label.v{display:grid;gap:2px}
 .btn{font:500 12px/1.45 "Noto Sans KR",sans-serif;padding:2px 6px 4px;border-radius:0;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--crim);border-color:var(--crim);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
-.btn:hover:not(:disabled),.btn:focus-visible,.zoombar button:hover,.zoombar button:focus-visible{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
+.btn:focus-visible,.zoombar button:focus-visible{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
 .zoombar{position:fixed;left:12px;bottom:12px;z-index:6;display:flex;background:var(--panel);border:1px solid var(--line)}
 .zoombar button{font:500 12px/1 "Noto Sans KR",sans-serif;color:var(--ink);background:none;border:0;border-right:1px solid var(--line);padding:6px 10px;cursor:pointer;min-width:30px}
 .zoombar button:last-child{border-right:0}
@@ -147,20 +147,26 @@ body.exp #sheet .flow::after{display:none!important}
 .bodyprev{position:relative;cursor:pointer;background:var(--field);padding:4px 7px}
 .bodyprev .txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;white-space:pre-line;line-height:1.45;color:var(--mute);opacity:.7}
 .bodyprev .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none}
-.bodyprev:hover .btn,.bodyprev:focus-visible .btn{background:var(--crim);border-color:var(--crim);color:#fff}
-[contenteditable]:hover{outline:.4mm solid rgba(255,32,92,.35);outline-offset:.4mm}
-#page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(255,32,92,.35);outline-offset:.6mm}
+.bodyprev:focus-visible .btn{background:var(--crim);border-color:var(--crim);color:#fff}
 .over-x{outline:.5mm solid var(--warn)!important;outline-offset:.6mm}
 .overb{position:absolute;transform:translate(-100%,-100%);background:var(--warn);color:#fff;font:700 3.2mm/1 "Noto Sans KR",sans-serif;padding:.8mm 1.4mm 1.1mm;white-space:nowrap;z-index:4;pointer-events:none}
 body.exp .overb{display:none}
 .mark{position:absolute;width:3.2mm;height:3.2mm;background:var(--warn);color:#fff;font:700 3mm/3.2mm sans-serif;text-align:center}
+/* 마우스가 있는 기기에서만 호버 (터치 기기는 누른 뒤에도 호버 색이 남아 있음) */
+@media (hover:hover){
+.lays button:hover{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
+.btn:hover:not(:disabled),.zoombar button:hover{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
+.bodyprev:hover .btn{background:var(--crim);border-color:var(--crim);color:#fff}
+[contenteditable]:hover{outline:.4mm solid rgba(255,32,92,.35);outline-offset:.4mm}
+#page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(255,32,92,.35);outline-offset:.6mm}
+.ph.house:hover::after{content:"클릭해서 광고 바꾸기";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:600 6mm "Noto Sans KR",sans-serif}
+.ph.vacant:hover::after{content:"클릭해서 사진 바꾸기";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:600 6mm "Noto Sans KR",sans-serif}
+}
 body.exp .hit:hover,body.exp .over-x,body.exp .flow{outline:none!important}
 body.exp [contenteditable]{background:none!important;box-shadow:none!important;outline:none!important}
 body.exp .mark,body.exp .ph .empty{display:none}
 body.exp .ph:not(.has){background:transparent}
 .ph.house{cursor:pointer}
-.ph.house:hover::after{content:"클릭해서 광고 바꾸기";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:600 6mm "Noto Sans KR",sans-serif}
-.ph.vacant:hover::after{content:"클릭해서 사진 바꾸기";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:600 6mm "Noto Sans KR",sans-serif}
 body.exp .ph.vacant::after{display:none}
 body.exp .ph.house::after{display:none}
 body.clear #page{background:transparent;box-shadow:none}
@@ -196,11 +202,14 @@ body.clear #page{background:transparent;box-shadow:none}
   body.m-typing .panel.editing{height:50%;max-height:none}
   body.m-typing .panel>details.m-cur>summary{display:none}
   body.m-typing .panel>details.m-cur .sec>:not(.m-row){display:none}
-  body.m-typing .panel>details.m-cur .sec{padding-top:10px;padding-right:56px}
+  body.m-typing .panel>details.m-cur .sec{padding-top:10px}
   .panel{position:relative}
-  .mdone{width:36px;height:36px;padding:0;border:0;background:var(--crim);color:#fff;font:700 18px/36px "Noto Sans KR",sans-serif;cursor:pointer}
-  body.m-typing .mdone{display:block}
-  #m-done{position:absolute;top:10px;right:12px;z-index:4}
+  .mdone{width:40px;height:36px;padding:0;border:0;background:var(--crim);color:#fff;cursor:pointer;place-items:center}
+  .mdone svg{width:18px;height:18px;display:block}
+  body.m-typing .mdone{display:grid}
+  body.m-typing .zoombar{display:none}
+  body.m-typing .f.m-row{grid-template-columns:64px minmax(0,1fr) auto}
+  .f.m-row>#m-done{align-self:start}
   .panel.editing #m-done{display:none!important}
   #edit header .mdone{margin-left:auto}
   #edit header .stat:not([hidden])+.mdone{margin-left:6px}
@@ -232,8 +241,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </main>
   <div class="divider" id="split" role="separator" aria-orientation="vertical" aria-label="편집기 폭 조절" tabindex="0"></div>
   <aside class="panel" aria-label="편집 패널">
-    <button class="mdone" id="m-done" type="button" aria-label="입력 마치기">✓</button>
-    <div id="edit" hidden role="region" aria-label="본문 편집"><header><span id="pop-t">본문</span><span class="stat" id="pop-st" hidden></span><button class="mdone" id="pop-done" type="button" aria-label="입력 마치기">✓</button><button class="x" id="pop-x" type="button" aria-label="편집기로 돌아가기" title="편집기로 돌아가기 (Esc)">×</button></header><p class="hint">줄 앞에 #을 붙이면 부제로 표시됩니다.</p><div id="pop-ed" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true"></div></div>
+    <button class="mdone" id="m-done" type="button" aria-label="입력 마치기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div id="edit" hidden role="region" aria-label="본문 편집"><header><span id="pop-t">본문</span><span class="stat" id="pop-st" hidden></span><button class="mdone" id="pop-done" type="button" aria-label="입력 마치기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" id="pop-x" type="button" aria-label="편집기로 돌아가기" title="편집기로 돌아가기 (Esc)">×</button></header><p class="hint">줄 앞에 #을 붙이면 부제로 표시됩니다.</p><div id="pop-ed" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true"></div></div>
     <div class="bar">
       <h1>고대신문 1면 편집기</h1>
       <div class="lays" id="lays" role="group" aria-label="레이아웃"></div>
@@ -314,8 +323,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041925"></script>
+<script src="assets.js?v=202612041935"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041925"></script>
+<script src="app.js?v=202612041935"></script>
 </body>
 </html>
