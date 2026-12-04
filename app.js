@@ -528,11 +528,12 @@ function openPop(key) {
   edFill(get(popKey));
   $('#pop-t').textContent = popKey === 'body' ? '톱기사 본문' : '사이드 본문';
   panel.classList.add('editing'); edit.hidden = false; panel.scrollTop = 0;
+  document.body.dataset.edit = popKey === 'body' ? 'body' : 'sbody';   // 지면의 해당 본문 위에 '편집창에서 수정' 표시
   if (panel.getBoundingClientRect().top > innerHeight / 2) panel.scrollIntoView({ block: 'start' });   // 좁은 화면: 편집기가 지면 아래에 있음
   showStats(); popEd.focus({ preventScroll: true }); popEd.scrollTop = 0;
   const r = document.createRange(); r.setStart(popEd.firstChild, 0); r.collapse(true); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
 }
-function closePop() { if (edit.hidden) return; edit.hidden = true; panel.classList.remove('editing'); popKey = null; syncFields(); }
+function closePop() { if (edit.hidden) return; edit.hidden = true; panel.classList.remove('editing'); delete document.body.dataset.edit; popKey = null; syncFields(); }
 $('#pop-x').onclick = closePop;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !edit.hidden) closePop(); });
 popEd.addEventListener('input', () => {

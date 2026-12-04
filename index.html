@@ -139,6 +139,8 @@ span[contenteditable]:empty{display:inline-block;min-width:5mm;background:rgba(1
 #pop-ed:focus,#pop-ed:hover{outline:2px solid var(--crim)!important;outline-offset:1px!important;background:var(--field)!important}
 #pop-ed p{margin:0 0 1em}
 .f:has(.bodyprev)>span{align-self:start;padding-top:4px}
+body[data-edit=body] #sheet .flow[data-f=body]::after,body[data-edit=sbody] #sheet .flow[data-f=sbody]::after{content:"편집창에서 수정";position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.72);outline:.4mm solid var(--crim);color:var(--crim);font:700 4mm/1 "Noto Sans KR",sans-serif;letter-spacing:-.02em;z-index:2}
+body.exp #sheet .flow::after{display:none!important}
 .bodyprev{position:relative;cursor:pointer;background:var(--field);padding:4px 7px}
 .bodyprev .txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;white-space:pre-line;line-height:1.45;color:var(--mute);opacity:.7}
 .bodyprev .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none}
@@ -164,6 +166,7 @@ body.clear #page{background:transparent;box-shadow:none}
   .panel{border-left:0;border-top:1px solid var(--line)}
 }
 @media print{
+  #sheet .flow::after{display:none!important}
   html,body{background:#fff;overflow:visible;height:auto}
   .panel,.toast,.mark,.zoombar,.divider,.modal{display:none!important}
   .app{display:block;height:auto}.desk{padding:0;overflow:visible}
@@ -263,8 +266,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041420"></script>
+<script src="assets.js?v=202612041435"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041420"></script>
+<script src="app.js?v=202612041435"></script>
 </body>
 </html>
