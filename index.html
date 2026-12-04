@@ -176,9 +176,9 @@ body.clear #page{background:transparent;box-shadow:none}
   .divider{display:none}
   .desk{flex:1 1 auto;min-height:0;height:auto;padding:12px;overflow:auto;touch-action:pan-x pan-y}   /* 확대는 뷰어 안에서만 (두 손가락은 app.js) */
   .desk .zoombar{position:sticky;left:8px;bottom:8px;width:max-content;margin-top:8px}
-  .panel{display:none;flex:none;max-height:min(55dvh,460px);overflow-y:auto;border-left:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+  .panel{display:none;flex:none;max-height:min(40dvh,340px);overflow-y:auto;border-left:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
   body.m-open .panel{display:block}
-  body.m-open .panel.editing{height:min(55dvh,460px)}
+  body.m-open .panel.editing{height:min(40dvh,340px)}
   .panel .bar{display:none}
   html body .app .panel>details:not(.m-cur),html body .app .panel>.reset,html body .app .panel>.foot{display:none!important}
   html body .app .panel>details.m-cur{display:block!important;border-bottom:0}
@@ -211,7 +211,7 @@ body.clear #page{background:transparent;box-shadow:none}
 </head>
 <body data-l="r3">
 <div class="app">
-  <div class="mbar"><b>고대신문 1면 편집기</b><div class="btns"><button class="btn" type="button" id="m-save">내보내기</button><button class="btn" type="button" id="m-reset">초기화하기</button></div></div>
+  <div class="mbar"><b>고대신문 1면 편집기</b><div class="btns"><button class="btn" type="button" id="m-save">PNG 저장</button><button class="btn" type="button" id="m-reset">초기화하기</button></div></div>
   <main class="desk" id="desk" aria-label="1면 미리보기">
     <div class="loading" id="loading">글꼴 불러오는 중…</div>
     <div class="wrap" id="wrap"><div id="page"></div></div>
@@ -300,8 +300,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041740"></script>
+<script src="assets.js?v=202612041800"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041740"></script>
+<script src="app.js?v=202612041800"></script>
 </body>
 </html>
