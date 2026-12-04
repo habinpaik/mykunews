@@ -176,9 +176,8 @@ body.clear #page{background:transparent;box-shadow:none}
   .divider{display:none}
   .desk{flex:1 1 auto;min-height:0;height:auto;padding:12px;overflow:auto;touch-action:pan-x pan-y}   /* 확대는 뷰어 안에서만 (두 손가락은 app.js) */
   .desk .zoombar{position:sticky;left:8px;bottom:8px;width:max-content;margin-top:8px}
-  .panel{display:none;flex:none;max-height:min(40dvh,340px);overflow-y:auto;border-left:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+  .panel{display:none;flex:none;height:min(36dvh,300px);overflow-y:auto;border-left:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
   body.m-open .panel{display:block}
-  body.m-open .panel.editing{height:min(40dvh,340px)}
   .panel .bar{display:none}
   html body .app .panel>details:not(.m-cur),html body .app .panel>.reset,html body .app .panel>.foot{display:none!important}
   html body .app .panel>details.m-cur{display:block!important;border-bottom:0}
@@ -186,12 +185,12 @@ body.clear #page{background:transparent;box-shadow:none}
   .panel>details.m-cur>summary::after{transform:none!important}   /* 피시와 같은 화살표, 아래를 가리킴 = 누르면 내려감 */
   .m-lay .foot{display:block}
   .mtabs{display:flex;flex:none;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  .mtabs button{flex:1 1 0;min-width:0;min-height:48px;padding:0 2px;border:0;background:none;color:var(--ink);font:500 12px/1.2 "Noto Sans KR",sans-serif;position:relative;cursor:pointer;white-space:nowrap}
+  .mtabs button{flex:1 1 0;min-width:0;min-height:42px;padding:0 2px;border:0;background:none;color:var(--ink);font:500 12px/1.2 "Noto Sans KR",sans-serif;position:relative;cursor:pointer;white-space:nowrap}
   .mtabs button[aria-pressed=true]{background:var(--crim);color:#fff}
   .mtabs button.over::after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
   .mtabs button[aria-pressed=true].over::after{background:#fff}
   input,textarea,select,#pop-ed{font-size:16px}   /* 16px보다 작으면 iPhone이 입력칸을 누를 때 화면을 확대함 */
-  .btn{padding:9px 12px 11px}
+  .btn{padding:5px 9px 7px}   /* 피시(2·6·4)보다 3px씩만 크게: 글자 둘레 여백이 사방 약 9px */
   #sheet .m-hl{background:rgba(0,154,205,.12);outline:.4mm solid rgba(0,154,205,.6);outline-offset:.4mm}
 }
 @media print{
@@ -300,8 +299,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041800"></script>
+<script src="assets.js?v=202612041815"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041800"></script>
+<script src="app.js?v=202612041815"></script>
 </body>
 </html>
