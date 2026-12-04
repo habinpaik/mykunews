@@ -641,9 +641,9 @@ panel.addEventListener('focusin', e => {
 panel.addEventListener('focusout', () => { sheet.querySelectorAll('.m-hl').forEach(x => x.classList.remove('m-hl')); });
 // 넓은 화면 ↔ 좁은 화면: 레이아웃 버튼·초기화를 제자리로 옮기고 다시 그림
 function mPlace() {
-  const lays = $('#lays'), reset = $('.panel .reset') || mLay.querySelector('.reset'), foot = $('.panel .foot') || mLay.querySelector('.foot');
-  if (mobile()) { $('#m-lays').append(lays); mLay.append(reset, foot); }
-  else { $('.bar').append(lays); panel.append(reset, foot); mClose(); }
+  const lays = $('#lays'), foot = $('.panel .foot') || mLay.querySelector('.foot');   // 초기화는 모바일 위 바에 따로 있음
+  if (mobile()) { $('#m-lays').append(lays); mLay.append(foot); }
+  else { $('.bar').append(lays); panel.append(foot); mClose(); }
   mTabsFor = null; mTabs(); zoom = null; fit(); schedule(true);
 }
 MQ.addEventListener('change', mPlace);
@@ -719,12 +719,12 @@ async function capture(clear) {
 async function busy(btn, fn) { btn.disabled = true; const t = btn.textContent; btn.textContent = '만드는 중…'; try { await fn(); } catch (e) { console.error(e); toast('내보내기에 실패했습니다'); } finally { btn.disabled = false; btn.textContent = t; } }
 const savePNG = e => busy(e.currentTarget, async () => { const c = await capture(true); const b = await new Promise(r => c.toBlob(r, 'image/png')); await save(fname('png'), b); });
 $('#b-png').onclick = savePNG;
-$('#m-save').onclick = savePNG;   // 모바일 위 바의 '저장'
+$('#m-save').onclick = savePNG;   // 모바일 위 바의 '내보내기'
 let framed = true; try { framed = window.self !== window.top; } catch (e) {}
 if (!framed) $('#b-print').hidden = false;
 $('#b-print').onclick = () => window.print();
 const cf = $('#confirm');
-$('#b-reset').onclick = () => { cf.hidden = false; $('#c-no').focus(); };
+$('#b-reset').onclick = $('#m-reset').onclick = () => { cf.hidden = false; $('#c-no').focus(); };
 $('#c-no').onclick = () => { cf.hidden = true; };
 cf.addEventListener('click', e => { if (e.target === cf) cf.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cf.hidden) cf.hidden = true; });
