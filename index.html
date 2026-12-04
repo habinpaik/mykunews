@@ -125,8 +125,15 @@ body:not([data-l=grad]) details.no-grad,body[data-l=grad] details.only-grad{disp
 .ad .empty{font:500 5mm "Noto Sans KR",sans-serif;color:#9a9a98;text-align:center;line-height:1.6}
 .hit{cursor:pointer}
 #sheet [data-k]{cursor:pointer}
-.panel .flash{animation:flash 1.4s ease-out}
-@keyframes flash{from{box-shadow:0 0 0 3px rgba(139,0,41,.5)}to{box-shadow:0 0 0 3px rgba(139,0,41,0)}}
+.panel.editing>:not(#edit){display:none!important}
+#edit{display:flex;flex-direction:column;gap:10px;height:100%;min-height:60vh;box-sizing:border-box;padding:12px}
+#edit[hidden]{display:none}
+#edit header{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+#edit header .stat{margin-left:auto}
+#edit .x{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;width:26px;height:26px;padding:0;cursor:pointer}
+#edit header .stat[hidden]+.x,#edit header .x:first-child{margin-left:auto}
+#ed-body{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+#ed-body textarea.big{flex:1;min-height:200px;resize:none}
 #sheet span[data-k]:empty{display:inline-block;min-width:5mm;background:rgba(139,0,41,.08)}
 #sheet [data-k]:hover{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.4mm}
 #page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.6mm}
@@ -169,6 +176,7 @@ body.clear #page{background:transparent;box-shadow:none}
   </main>
   <div class="divider" id="split" role="separator" aria-orientation="vertical" aria-label="편집기 폭 조절" tabindex="0"></div>
   <aside class="panel" aria-label="편집 패널">
+    <div id="edit" hidden role="region" aria-label="선택한 글 편집"><header><span id="ed-t"></span><span class="stat" id="ed-st" hidden></span><button class="x" id="ed-x" type="button" aria-label="편집기로 돌아가기" title="편집기로 돌아가기 (Esc)">×</button></header><div id="ed-body"></div></div>
     <div class="bar">
       <h1>고대신문 1면 편집기</h1>
       <div class="lays" id="lays" role="group" aria-label="레이아웃"></div>
@@ -248,8 +256,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041300"></script>
+<script src="assets.js?v=202612041310"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041300"></script>
+<script src="app.js?v=202612041310"></script>
 </body>
 </html>

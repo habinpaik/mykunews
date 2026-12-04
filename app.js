@@ -372,6 +372,7 @@ function setStat(id, r) {
 }
 function showStats() {
   setStat('main', stat.main); setStat('side', stat.side); setStat('p1', stat.p1); setStat('p2', stat.p2);
+  if (edStat) { const o = $('#st-' + edStat); edSt.textContent = o.textContent; edSt.className = o.className; edSt.hidden = o.hidden; } else edSt.hidden = true;
 }
 
 /* ---------- 화면 맞춤 ---------- */
@@ -474,18 +475,40 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.k) { set(e.target.dataset.k, e.target.value); schedule(true); } });
 
-// 지면을 누르면 오른쪽 편집기의 해당 칸을 열고 커서를 둔다
-function focusField(k) {
-  const f = document.querySelector(`.panel [data-k="${k}"]`); if (!f) return;
-  const d = f.closest('details'); if (d) d.open = true;
-  f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+// 지면을 누르면 편집기 자리에 그 글만 고치는 편집창을 띄운다 (편집기는 잠시 내려감)
+const panel = $('.panel'), edit = $('#edit'), edBody = $('#ed-body'), edSt = $('#ed-st');
+let edStat = null;
+function openEdit(k) {
+  const src = document.querySelector(`.panel [data-k="${k}"]`); if (!src) return;
+  const sec = src.closest('details'), row = src.closest('.f');
+  const secName = sec ? sec.querySelector('summary').textContent.trim() : '';
+  edBody.textContent = '';
+  if (k === 'body' || k === 'side.body') {
+    const ta = el('textarea', 'big'); ta.dataset.k = k; ta.setAttribute('aria-label', secName + ' 본문');
+    edBody.append(ta, el('p', 'hint', null, '줄 앞에 #을 붙이면 부제로 표시됩니다.'));
+    $('#ed-t').textContent = secName + ' · 본문';
+    edStat = k === 'body' ? 'main' : 'side';
+  } else {
+    const c = row.cloneNode(true);
+    c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    edBody.append(c);
+    $('#ed-t').textContent = secName + ' · ' + row.firstElementChild.textContent.trim();
+    edStat = /^p[12]\.c$/.test(k) ? k.slice(0, 2) : null;
+  }
+  panel.classList.add('editing'); edit.hidden = false; panel.scrollTop = 0;
+  syncFields(); showStats();
+  if (panel.getBoundingClientRect().top > innerHeight / 2) panel.scrollIntoView({ block: 'start' });   // 좁은 화면: 편집기가 지면 아래에 있음
+  const f = edBody.querySelector(`[data-k="${k}"]`);
   f.focus({ preventScroll: true });
-  f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
+  if (f.tagName === 'TEXTAREA') f.setSelectionRange(0, 0); else f.select();
 }
+function closeEdit() { if (edit.hidden) return; edit.hidden = true; panel.classList.remove('editing'); edBody.textContent = ''; edStat = null; syncFields(); }
+$('#ed-x').onclick = closeEdit;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEdit(); });
 page.addEventListener('click', e => {
-  if (e.target.closest('[data-f=date]')) { const d = $('[data-k=date]'); d.closest('details').open = true; d.focus(); d.showPicker && d.showPicker(); return; }
-  const f = e.target.closest('.flow'); if (f) { focusField(f.dataset.f === 'sbody' ? 'side.body' : 'body'); return; }
-  const t = e.target.closest('#sheet [data-k]'); if (t) focusField(t.dataset.k);
+  if (e.target.closest('[data-f=date]')) { closeEdit(); const d = $('[data-k=date]'); d.closest('details').open = true; d.focus(); d.showPicker && d.showPicker(); return; }
+  const f = e.target.closest('.flow'); if (f) { openEdit(f.dataset.f === 'sbody' ? 'side.body' : 'body'); return; }
+  const t = e.target.closest('#sheet [data-k]'); if (t) openEdit(t.dataset.k);
 });
 
 /* ---------- 사진 불러오기·끌기 ---------- */
