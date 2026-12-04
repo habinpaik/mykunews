@@ -15,29 +15,29 @@ const CHEER = '제120회 졸업을 축하합니다!';
 
 // 레이아웃: 본문 프레임 [단, 시작줄 k0, 끝줄 k1], 기준선 = grid + 5.6k
 const LAY = {
-  r2: { name: '2단사진', grid: 104.4, top: { x: 12, w: 238.4, b: 89.0 }, sub: 105.0,
+  r2: { name: '2단', grid: 104.4, top: { x: 12, w: 238.4, b: 89.0 }, sub: 105.0,
         main: [[0,6,38],[1,0,38],[2,21,38],[3,21,38]],
         p1: { x: 133.2, y: 107, w: 117.2, h: 87.8, rt: 101.9, rb: 212.9 },
         side: { t5: true, fr: [[4,0,38]] }, ad: true },
-  r3: { name: '3단사진+우측', grid: 104.4, top: { x: 12, w: 238.4, b: 89.0 }, sub: 105.0,
+  r3: { name: '3단 중앙', grid: 104.4, top: { x: 12, w: 238.4, b: 89.0 }, sub: 105.0,
         main: [[0,6,38],[1,22,38],[2,22,38],[3,22,38]],
         p1: { x: 72.6, y: 107, w: 177.8, h: 93.8, rt: 101.9, rb: 218.9 },
         side: { t5: true, fr: [[4,0,38]] }, ad: true },
-  b3: { name: '3단사진+하단', grid: 104.4, top: { x: 12, w: 238.4, b: 89.0 }, sub: 105.0,
+  b3: { name: '2단 크게', grid: 104.4, top: { x: 12, w: 238.4, b: 89.0 }, sub: 105.0,
         main: [[0,6,38],[1,0,38]],
         p1: { x: 133.2, y: 103.8, w: 117.2, h: 184.8, rt: 101.9, capHead: 9.9, lines: 3 },
         vrules: [[131.2, 101.9, 317.7], [252.4, 77.5, 317.7]],   // 본문↔사진 단 사이(사진 위 괘선부터), 사진↔우측 기사 사이(제목 윗선부터), 아래는 마지막 줄 글자 바로 밑까지
         side: { t5: true, fr: [[4,0,38]] }, ad: true },
-  two: { name: '3단사진 응용', grid: 104.4, top2: { x: 12, w: 117.2, b: [89.0, 109.0] }, sub: 127.4,
+  two: { name: '3단 우측', grid: 104.4, top2: { x: 12, w: 117.2, b: [89.0, 109.0] }, sub: 127.4,
         main: [[0,10,38],[1,4,38]],
         p1: { x: 133.2, y: 77.2, w: 177.8, h: 112.4, rb: 206.1 },
         side: { one: { x: 133.2, w: 177.8, b: 220.8 }, sub: { x: 133.2, b: 233.6 }, fr: [[2,28,38],[3,23,38],[4,23,38]] }, ad: true },
-  grad: { name: '5단사진', grid: 245.6, head: 'grad', top: { x: 12, w: 299, b: 231.4 }, sub: 246.2,
+  grad: { name: '5단', grid: 245.6, head: 'grad', top: { x: 12, w: 299, b: 231.4 }, sub: 246.2,
         main: [[0,6,36],[1,0,36],[2,0,36]],
         p1: { x: 12, y: 60.3, w: 299, h: 148.3, lines: 1 },
         p2: { x: 193.8, y: 242.6, w: 117.2, h: 194.5 }, ad: false }
 };
-const ORDER = ['r2', 'r3', 'b3', 'two', 'grad'];
+const ORDER = ['r2', 'b3', 'r3', 'two', 'grad'];   // 사진 크기 순
 const boxOf = k => k === 'ad' ? AD_BOX : LAY[S.layout][k];
 
 // 예시 본문: 원래 기사(고대신문 2035호)를 레이아웃마다 마지막 줄까지 채운 길이 (다음 면으로 이어지므로 문장 중간에서 끊김. 원문이 짧은 레이아웃은 몇 문장을 덧붙임)
@@ -419,7 +419,7 @@ const thumbs = {
 ORDER.forEach(k => {
   const b = el('button'); b.type = 'button'; b.dataset.l = k;
   b.innerHTML = `<svg viewBox="0 0 22 32" fill="currentColor">${thumbs[k]}</svg>`;
-  const [main, sub] = { r2: ['2단사진'], r3: ['3단사진', '(우측)'], b3: ['3단사진', '(하단)'], two: ['3단사진', '(응용)'], grad: ['5단사진'] }[k];
+  const [main, sub] = { r2: ['2단'], b3: ['2단', '크게'], r3: ['3단', '중앙'], two: ['3단', '우측'], grad: ['5단'] }[k];
   b.append(el('span', null, { display: 'block' }, main)); if (sub) b.append(el('span', null, { display: 'block' }, sub));
   b.onclick = () => {
     const sideWas = S.side.body;
@@ -456,6 +456,7 @@ function syncFields(except) {
     if (i.type === 'range') rangeUI(i);
   });
   laysEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.layout));
+  document.querySelectorAll('[data-pick=p1],[data-pick=p2]').forEach(b => { b.textContent = S[b.dataset.pick].src ? '사진 바꾸기' : '사진 불러오기'; });
   document.querySelectorAll('.bodyprev .txt').forEach(t => { t.textContent = get(t.parentNode.dataset.open) || ''; });
   document.querySelectorAll('textarea.auto').forEach(t => { if (t.offsetParent) grow(t); });
 }
