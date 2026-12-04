@@ -25,7 +25,7 @@ const LAY = {
         side: { t5: true, fr: [[4,0,38]] }, ad: true },
   b3: { name: '3단사진+하단', grid: 104.4, top: { x: 12, w: 238.4, b: 89.0 }, sub: 105.0,
         main: [[0,6,38],[1,0,38]],
-        p1: { x: 133.2, y: 107, w: 117.2, h: 181.6, rt: 101.9, capHead: 9.9, lines: 3 },
+        p1: { x: 133.2, y: 103.8, w: 117.2, h: 184.8, rt: 101.9, capHead: 9.9, lines: 3 },
         vrules: [[131.2, 101.9, 317.7], [252.4, 77.5, 317.7]],   // 본문↔사진 단 사이(사진 위 괘선부터), 사진↔우측 기사 사이(제목 윗선부터), 아래는 마지막 줄 글자 바로 밑까지
         side: { t5: true, fr: [[4,0,38]] }, ad: true },
   two: { name: '3단사진 응용', grid: 104.4, top2: { x: 12, w: 117.2, b: [89.0, 109.0] }, sub: 127.4,
@@ -160,10 +160,8 @@ function line(text, cls, x, base, pt, w, extra) {
   e.dataset.l0 = x; e.dataset.w0 = w ?? '';
   return e;
 }
-// 지면에서 바로 고치는 글자
-let CE = 'plaintext-only';
-try { const t = document.createElement('div'); t.contentEditable = 'plaintext-only'; if (t.contentEditable !== 'plaintext-only') CE = 'true'; } catch (e) { CE = 'true'; }
-function ed(e, key, fit) { e.contentEditable = CE; e.spellcheck = false; e.dataset.k = key; if (fit) e.dataset.fit = fit; return e; }
+// 지면 글자: 직접 고치지 않고, 누르면 오른쪽 편집 칸으로 이동 (data-k = 편집 칸 키)
+function ed(e, key, fit) { e.dataset.k = key; if (fit) e.dataset.fit = fit; return e; }
 function span(cls, text, key) { const s = el('span', cls, null, sq(text)); if (key) ed(s, key); return s; }
 function chev(color) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -374,7 +372,6 @@ function setStat(id, r) {
 }
 function showStats() {
   setStat('main', stat.main); setStat('side', stat.side); setStat('p1', stat.p1); setStat('p2', stat.p2);
-  if (!pop.hidden) { const r = stat[popKey === 'body' ? 'main' : 'side']; const s = $('#st-' + (popKey === 'body' ? 'main' : 'side')); popSt.textContent = s.textContent; popSt.className = s.className; popSt.hidden = !r; }
 }
 
 /* ---------- 화면 맞춤 ---------- */
@@ -424,7 +421,7 @@ ORDER.forEach(k => {
   b.onclick = () => {
     const sideWas = S.side.body;
     S.layout = k; freshSamples(S);
-    if (!SIDE_SAMPLE[k]) S.side.body = sideWas; closePop(); syncFields(); schedule(true); };
+    if (!SIDE_SAMPLE[k]) S.side.body = sideWas; syncFields(); schedule(true); };
   laysEl.appendChild(b);
 });
 const navf = $('#navf');
@@ -461,12 +458,11 @@ function syncFields(except) {
 let timer, composing = false;
 function schedule(now) { clearTimeout(timer); timer = setTimeout(render, now ? 0 : 120); }
 document.addEventListener('compositionstart', () => { composing = true; });
-document.addEventListener('compositionend', e => { composing = false; if (e.target.isContentEditable && e.target.dataset.k) onPageInput(e.target); });
+document.addEventListener('compositionend', () => { composing = false; });
 
 // 패널·본문 창 입력
 document.addEventListener('input', e => {
   const t = e.target; const k = t.dataset && t.dataset.k; if (!k) return;
-  if (t.isContentEditable) return onPageInput(t);
   if ((t.tagName === 'TEXTAREA' || t.type === 'text' || t.type === '' || !t.type) && /['"]/.test(t.value)) {
     const p = t.selectionStart, v = sq(t.value); if (v !== t.value) { t.value = v; t.setSelectionRange(p, p); }
   }
@@ -478,55 +474,18 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.k) { set(e.target.dataset.k, e.target.value); schedule(true); } });
 
-// 지면에서 바로 고치기: 입력 중에는 그 글자만 다시 맞추고, 손을 떼면 전체를 다시 그림
-let dirty = false;
-function onPageInput(t) {
-  const k = t.dataset.k;
-  // 지면에서 친 곧은 따옴표도 바로 둥근 따옴표로 (글자 수가 같아서 커서 위치 그대로)
-  if (!composing && /['"]/.test(t.textContent)) {
-    const sel = getSelection(); let off = null;
-    if (sel.rangeCount && t.contains(sel.anchorNode)) {
-      const r = document.createRange(); r.selectNodeContents(t); r.setEnd(sel.anchorNode, sel.anchorOffset); off = r.toString().length;
-    }
-    t.textContent = sq(t.textContent);
-    if (off != null && t.firstChild) { const r = document.createRange(); r.setStart(t.firstChild, Math.min(off, t.firstChild.length)); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); }
-  }
-  let v = t.textContent.replace(/\n/g, ' ');
-  if (/\.e$/.test(k)) v = v.replace(/@/g, '');
-  set(k, sq(v)); dirty = true;
-  syncFields();
-  if (t.dataset.fit) fitX(t);
-  const c = t.closest('.cap'); if (c) { const k = c.dataset.key; stat[k] = capCheck(c); setStat(k, stat[k]); }
+// 지면을 누르면 오른쪽 편집기의 해당 칸을 열고 커서를 둔다
+function focusField(k) {
+  const f = document.querySelector(`.panel [data-k="${k}"]`); if (!f) return;
+  const d = f.closest('details'); if (d) d.open = true;
+  f.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  f.focus({ preventScroll: true });
+  f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
 }
-// 세 번 누르면 누른 칸의 글만 전부 선택 (캡션 설명을 세 번 눌렀는데 캡션 제목이 잡히던 문제)
-page.addEventListener('mousedown', e => {
-  const t = e.target.closest && e.target.closest('[contenteditable]'); if (!t || e.detail < 3) return;
-  e.preventDefault(); t.focus();
-  const r = document.createRange(); r.selectNodeContents(t); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-});
-page.addEventListener('keydown', e => { if (e.target.isContentEditable && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
-page.addEventListener('focusout', e => { if (e.target.isContentEditable && dirty) { dirty = false; setTimeout(() => { if (!page.contains(document.activeElement) || !document.activeElement.isContentEditable) schedule(true); }, 0); } });
-
-// 본문은 떠 있는 창에서
-const pop = $('#pop'), popTa = $('#pop-ta'), popSt = $('#pop-st');
-let popKey = null;
-function openPop(key, x, y) {
-  popKey = key === 'sbody' ? 'side.body' : 'body';
-  popTa.dataset.k = popKey; popTa.value = get(popKey);
-  $('#pop-t').textContent = popKey === 'body' ? '탑기사 본문' : '사이드 기사 본문';
-  pop.hidden = false;
-  const r = pop.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
-  pop.style.left = Math.max(12, Math.min(vw - r.width - 12, x - r.width / 2)) + 'px';
-  pop.style.top = Math.max(12, Math.min(vh - r.height - 12, y + 16)) + 'px';
-  showStats(); popTa.focus();
-}
-function closePop() { pop.hidden = true; popKey = null; }
-$('#pop-x').onclick = closePop;
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
-document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('.flow')) closePop(); });
 page.addEventListener('click', e => {
-  const f = e.target.closest('.flow'); if (f) { openPop(f.dataset.f, e.clientX, e.clientY); return; }
-  if (e.target.closest('[data-f=date]')) { const d = $('[data-k=date]'); d.closest('details').open = true; d.focus(); d.showPicker && d.showPicker(); }
+  if (e.target.closest('[data-f=date]')) { const d = $('[data-k=date]'); d.closest('details').open = true; d.focus(); d.showPicker && d.showPicker(); return; }
+  const f = e.target.closest('.flow'); if (f) { focusField(f.dataset.f === 'sbody' ? 'side.body' : 'body'); return; }
+  const t = e.target.closest('#sheet [data-k]'); if (t) focusField(t.dataset.k);
 });
 
 /* ---------- 사진 불러오기·끌기 ---------- */
@@ -600,7 +559,7 @@ $('#b-reset').onclick = () => { cf.hidden = false; $('#c-no').focus(); };
 $('#c-no').onclick = () => { cf.hidden = true; };
 cf.addEventListener('click', e => { if (e.target === cf) cf.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cf.hidden) cf.hidden = true; });
-$('#c-yes').onclick = () => { cf.hidden = true; S = clone(SAMPLE); closePop(); syncFields(); schedule(true); toast('초기화했습니다'); };
+$('#c-yes').onclick = () => { cf.hidden = true; S = clone(SAMPLE); syncFields(); schedule(true); toast('초기화했습니다'); };
 
 /* ---------- 편집기 폭 조절 ---------- */
 const appEl = document.querySelector('.app'), split = $('#split');
