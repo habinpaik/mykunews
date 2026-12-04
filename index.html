@@ -183,7 +183,7 @@ body.clear #page{background:transparent;box-shadow:none}
   .mbar .btns{margin:0;flex-wrap:nowrap}
   .divider{display:none}
   .desk{flex:1 1 auto;min-height:0;height:auto;padding:12px;overflow:auto;touch-action:pan-x pan-y}   /* 확대는 뷰어 안에서만 (두 손가락은 app.js) */
-  .desk .zoombar{position:sticky;left:8px;bottom:8px;width:max-content;margin-top:8px}
+  .desk .zoombar{position:fixed;bottom:auto;width:max-content;height:auto;margin:0;z-index:6}   /* 위치는 app.js가 뷰어 왼쪽 아래 모서리에 맞춤 */
   .panel{display:none;flex:none;height:min(36dvh,300px);overflow-y:auto;border-left:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
   body.m-open .panel{display:block}
   .panel .bar{display:none}
@@ -324,8 +324,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612042000"></script>
+<script src="assets.js?v=202612042010"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612042000"></script>
+<script src="app.js?v=202612042010"></script>
 </body>
 </html>

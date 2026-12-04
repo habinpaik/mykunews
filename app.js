@@ -697,6 +697,15 @@ function mPlace() {
   mTabsFor = null; mTabs(); zoom = null; fit(); schedule(true);
 }
 MQ.addEventListener('change', mPlace);
+// 모바일: 확대 막대는 지면 내용과 상관없이 늘 뷰어(회색 영역)의 왼쪽 아래 모서리에
+{ const zb = $('.zoombar');
+  const zpos = () => {
+    if (!mobile()) { zb.style.left = zb.style.top = ''; return; }
+    const r = desk.getBoundingClientRect(); zb.style.left = (r.left + 8) + 'px'; zb.style.top = (r.bottom - zb.offsetHeight - 8) + 'px';
+  };
+  new ResizeObserver(zpos).observe(desk); addEventListener('resize', zpos); MQ.addEventListener('change', zpos);
+  if (window.visualViewport) visualViewport.addEventListener('resize', zpos);
+  zpos(); }
 { let t; new ResizeObserver(() => { if (!mobile() || !mLast || !document.body.classList.contains('m-open')) return; clearTimeout(t); t = setTimeout(() => mLast && mZoom(...mLast), 150); }).observe(desk); }
 // 키보드가 올라오면(글자 입력 중) 위 바·아래 탭을 숨기고, 섹션은 지금 고치는 줄만 남겨 지면이 최대한 보이게
 const typing = t => t && (t.id === 'pop-ed' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/^(range|checkbox|file|button|date|color)$/.test(t.type)));
