@@ -536,6 +536,8 @@ function openPop(key) {
 }
 function closePop() { if (edit.hidden) return; edit.hidden = true; panel.classList.remove('editing'); delete document.body.dataset.edit; popKey = null; syncFields(); }
 $('#pop-x').onclick = closePop;
+// 지면에서 다른 글을 바로 고치기 시작하면 본문 편집창은 닫음 (두 곳을 동시에 편집 중인 것처럼 보이지 않게)
+page.addEventListener('focusin', e => { if (e.target.isContentEditable) closePop(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !edit.hidden) closePop(); });
 popEd.addEventListener('input', () => {
   if (!popKey) return;
