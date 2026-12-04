@@ -243,7 +243,7 @@ function picBox(key, P, d) {
       Object.assign(img.style, { width: mm(iw), height: mm(ih), left: mm((P.w - iw) * d.x), top: mm((P.h - ih) * d.y) });
     };
     img.onload = place; box.appendChild(img); if (img.complete) place();
-  } else box.appendChild(el('div', 'empty', { whiteSpace: 'pre-line' }, key === 'ad' ? '클릭해서 광고 바꾸기' : '사진 자리\n클릭해서 불러오기'));
+  } else { box.appendChild(el('div', 'empty', { whiteSpace: 'pre-line' }, key === 'ad' ? '클릭해서 광고 바꾸기' : '사진')); if (key !== 'ad') box.classList.add('vacant'); }
   return box;
 }
 function photo(key, P) {
