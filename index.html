@@ -43,8 +43,8 @@ body{margin:0;background:var(--desk);color:var(--ink);font:12px/1.45 "Noto Sans 
 .bar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 12px}
 .bar h1{font-size:14px;margin:0 0 8px;font-weight:700}
 .lays{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.lays button{font:500 12px/1.2 "Noto Sans KR",sans-serif;padding:4px 2px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:0;cursor:pointer}
-.lays button[aria-pressed=true]{background:var(--crim);border-color:var(--crim);color:#fff}
+.lays button{font:500 12px/1.45 "Noto Sans KR",sans-serif;padding:2px 6px 4px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:0;cursor:pointer}
+.lays button[aria-pressed=true],.lays button:hover,.lays button:focus-visible{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
 .lays svg{display:block;margin:0 auto 2px;width:16px;height:23px}
 details{border-bottom:1px solid var(--line)}
 summary{list-style:none;cursor:pointer;padding:8px 12px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -266,8 +266,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041445"></script>
+<script src="assets.js?v=202612041455"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041445"></script>
+<script src="app.js?v=202612041455"></script>
 </body>
 </html>
