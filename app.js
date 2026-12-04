@@ -521,6 +521,10 @@ page.addEventListener('focusout', e => { if (e.target.isContentEditable && dirty
 // 본문은 편집기 자리를 덮는 편집창에서 (지면 본문이나 편집기의 본문 미리보기를 누르면 뜸)
 // 편집창은 문단마다 한 블록: Enter 한 번 = 새 문단, 문단 사이 간격은 서식(margin)으로만 띄움. 저장은 문단 사이 줄바꿈 하나
 const panel = $('.panel'), edit = $('#edit'), popEd = $('#pop-ed'), popSt = $('#pop-st');
+// 좁은 화면(모바일): 레이아웃 고르는 칸(.bar)을 지면 위로 옮기고, 넓어지면 편집기 맨 위로 되돌림
+{ const bar = $('.bar'), app = $('.app'), mq = matchMedia('(max-width:600px)');
+  const place = () => { if (mq.matches) { if (bar.parentNode !== app) app.insertBefore(bar, app.firstChild); } else if (bar.parentNode !== panel) panel.insertBefore(bar, edit.nextSibling); };
+  place(); mq.addEventListener('change', place); }
 let popKey = null;
 try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
 function edFill(text) {

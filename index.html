@@ -168,8 +168,10 @@ body.clear #page{background:transparent;box-shadow:none}
   body{overflow:auto}
   .app{grid-template-columns:1fr;height:auto}
   .divider{display:none}
-  .desk{height:auto;padding:12px}
+  .desk{height:auto;padding:12px 12px 54px}
   .panel{border-left:0;border-top:1px solid var(--line)}
+  .zoombar{position:absolute;left:12px;bottom:12px}   /* 화면 고정 대신 지면 미리보기(회색 바탕) 안, 지면 아래 */
+  .app>.bar{position:static;border-bottom:1px solid var(--line)}   /* 레이아웃 고르기는 지면 위로 (app.js에서 옮김) */
 }
 @media print{
   .overb{display:none!important}
@@ -274,8 +276,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041545"></script>
+<script src="assets.js?v=202612041600"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041545"></script>
+<script src="app.js?v=202612041600"></script>
 </body>
 </html>
