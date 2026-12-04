@@ -395,7 +395,7 @@ const fitK = () => Math.min(1, (desk.clientWidth - (mobile() ? 24 : 48)) / (SHEE
 function fit() {
   const pw = SHEET.w * PX, ph = SHEET.h * PX, k = zoom ?? fitK();
   page.style.transform = `scale(${k})`; wrap.style.width = pw * k + 'px'; wrap.style.height = ph * k + 'px';
-  const z = document.getElementById('z-fit'); if (z) z.textContent = zoom == null ? '맞춤' : Math.round(k * 100) + '%';
+  const z = document.getElementById('z-fit'); if (z) z.textContent = zoom == null || Math.abs(k - fitK()) < 0.004 ? '맞춤' : Math.round(k * 100) + '%';
 }
 function setZoom(k, cx, cy) {
   const old = zoom ?? fitK(); k = Math.min(3, Math.max(0.2, k));
@@ -618,8 +618,10 @@ function secEls(d) {
   return out;
 }
 // els의 영역이 뷰어 폭에 맞게 확대 (맞춤의 최대 2배까지만: 제목과 본문이 같이 보이게). at이 있으면 그 요소를 가운데로, 없으면 영역 윗부분부터
+let mLast = null;
 function mZoom(els, at) {
   els = [...els].filter(Boolean); if (!els.length) { mUnzoom(); return; }
+  mLast = [els, at];
   requestAnimationFrame(() => requestAnimationFrame(() => {   // 섹션이 올라와 뷰어 크기가 바뀐 뒤에 계산
     const k = zoom ?? fitK(), pr = page.getBoundingClientRect();
     const box = e => { const r = e.getBoundingClientRect(); return [(r.left - pr.left) / k, (r.top - pr.top) / k, (r.right - pr.left) / k, (r.bottom - pr.top) / k]; };
@@ -631,7 +633,7 @@ function mZoom(els, at) {
     animZoom(kt, { x: cx, y: cy });
   }));
 }
-function mUnzoom() { if (zoom == null) return; animZoom(fitK(), null, () => { zoom = null; fit(); }); }
+function mUnzoom() { mLast = null; if (zoom == null) return; animZoom(fitK(), null, () => { zoom = null; fit(); }); }
 function mTabs() {
   if (!mobile()) return;
   const secs = mSecs(), key = S.layout;
@@ -685,6 +687,28 @@ function mPlace() {
   mTabsFor = null; mTabs(); zoom = null; fit(); schedule(true);
 }
 MQ.addEventListener('change', mPlace);
+{ let t; new ResizeObserver(() => { if (!mobile() || !mLast || !document.body.classList.contains('m-open')) return; clearTimeout(t); t = setTimeout(() => mLast && mZoom(...mLast), 150); }).observe(desk); }
+// 키보드가 올라오면(글자 입력 중) 위 바·아래 탭을 숨기고, 섹션은 지금 고치는 줄만 남겨 지면이 최대한 보이게
+const typing = t => t && (t.id === 'pop-ed' || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/^(range|checkbox|file|button|date|color)$/.test(t.type)));
+panel.addEventListener('focusin', e => {
+  if (!mobile() || !typing(e.target)) return;
+  panel.querySelectorAll('.m-row').forEach(r => r.classList.remove('m-row'));
+  const r = e.target.closest('.f'); if (r) r.classList.add('m-row');
+  document.body.classList.add('m-typing');
+});
+panel.addEventListener('focusout', () => setTimeout(() => {
+  if (typing(document.activeElement) && panel.contains(document.activeElement)) return;   // 다음 칸으로 옮긴 경우
+  document.body.classList.remove('m-typing'); panel.querySelectorAll('.m-row').forEach(r => r.classList.remove('m-row'));
+}, 120));
+// iPhone Safari는 키보드가 올라와도 화면 높이를 줄이지 않으므로, 실제로 보이는 높이에 맞춤
+if (window.visualViewport) {
+  const vv = visualViewport, app = $('.app');
+  const vfit = () => {
+    if (!mobile() || vv.height >= innerHeight - 1) { app.style.height = ''; app.style.transform = ''; return; }
+    app.style.height = vv.height + 'px'; app.style.transform = `translateY(${vv.offsetTop}px)`;
+  };
+  vv.addEventListener('resize', vfit); vv.addEventListener('scroll', vfit);
+}
 
 /* ---------- 사진 불러오기·끌기 ---------- */
 const pick = $('#imgpick'); let pickKey = 'p1';
