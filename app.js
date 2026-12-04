@@ -408,6 +408,16 @@ document.getElementById('z-in').onclick = () => setZoom((zoom ?? fitK()) * 1.25)
 document.getElementById('z-out').onclick = () => setZoom((zoom ?? fitK()) / 1.25);
 document.getElementById('z-fit').onclick = () => { zoom = null; fit(); desk.scrollTo(0, 0); };
 // Ctrl/⌘ + 휠, 트랙패드 핀치 → 지면 확대·축소 / 사진 위에서 휠 → 사진 확대·축소
+// 브라우저 화면 확대 막기: Ctrl/Cmd+휠(트랙패드 핀치 포함)과 Ctrl/Cmd + + - 0 은 지면 확대로 돌림, iPhone 핀치 제스처도 막음
+document.addEventListener('wheel', e => { if ((e.ctrlKey || e.metaKey) && !desk.contains(e.target)) e.preventDefault(); }, { passive: false });
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const r = desk.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom((zoom ?? fitK()) * 1.15, cx, cy); }
+  else if (e.key === '-' || e.key === '_') { e.preventDefault(); setZoom((zoom ?? fitK()) / 1.15, cx, cy); }
+  else if (e.key === '0') { e.preventDefault(); zoom = null; fit(); }
+});
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 desk.addEventListener('wheel', e => {
   if (e.ctrlKey || e.metaKey) { e.preventDefault(); setZoom((zoom ?? fitK()) * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY); return; }
   const box = e.target.closest && e.target.closest('.ph.has'); if (!box) return;
