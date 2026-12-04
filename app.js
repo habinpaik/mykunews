@@ -452,11 +452,11 @@ function syncFields(except) {
   document.querySelectorAll('input[data-k],textarea[data-k],select[data-k]').forEach(i => {
     if (i === except) return;
     const v = get(i.dataset.k);
-    const w = (i.dataset.k === 'body' || i.dataset.k === 'side.body') ? paraView(v) : String(v ?? '');
-    if (i.type === 'checkbox') i.checked = !!v; else if (i.value !== w && (i !== popTa || paraView(i.value) !== w)) i.value = w;
+    if (i.type === 'checkbox') i.checked = !!v; else if (i.value !== String(v ?? '')) i.value = v ?? '';
     if (i.type === 'range') rangeUI(i);
   });
   laysEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.layout));
+  document.querySelectorAll('.bodyprev .txt').forEach(t => { t.textContent = get(t.parentNode.dataset.open) || ''; });
   document.querySelectorAll('textarea.auto').forEach(t => { if (t.offsetParent) grow(t); });
 }
 let timer, composing = false;
@@ -508,36 +508,51 @@ page.addEventListener('mousedown', e => {
 page.addEventListener('keydown', e => { if (e.target.isContentEditable && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 page.addEventListener('focusout', e => { if (e.target.isContentEditable && dirty) { dirty = false; setTimeout(() => { if (!page.contains(document.activeElement) || !document.activeElement.isContentEditable) schedule(true); }, 0); } });
 
-// 본문은 편집기 자리를 덮는 편집창에서 (지면 본문이나 편집기의 본문 칸을 누르면 뜸)
-const panel = $('.panel'), edit = $('#edit'), popTa = $('#pop-ta'), popSt = $('#pop-st');
+// 본문은 편집기 자리를 덮는 편집창에서 (지면 본문이나 편집기의 본문 미리보기를 누르면 뜸)
+// 편집창은 문단마다 한 블록: Enter 한 번 = 새 문단, 문단 사이 간격은 서식(margin)으로만 띄움. 저장은 문단 사이 줄바꿈 하나
+const panel = $('.panel'), edit = $('#edit'), popEd = $('#pop-ed'), popSt = $('#pop-st');
 let popKey = null;
+try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+function edFill(text) {
+  popEd.textContent = '';
+  const ps = (text || '').split(/\n+/).filter(t => t.trim());
+  (ps.length ? ps : ['']).forEach(t => { const p = document.createElement('p'); if (t) p.textContent = t; else p.appendChild(document.createElement('br')); popEd.appendChild(p); });
+}
+function edText() {
+  const out = [];
+  popEd.childNodes.forEach(n => { const t = (n.textContent || '').replace(/\u00a0/g, ' ').trim(); if (t) out.push(t); });
+  return out.join('\n');
+}
 function openPop(key) {
   popKey = key === 'sbody' || key === 'side.body' ? 'side.body' : 'body';
-  popTa.dataset.k = popKey; popTa.value = paraView(get(popKey));
-  $('#pop-t').textContent = popKey === 'body' ? '탑기사 본문' : '사이드 기사 본문';
+  edFill(get(popKey));
+  $('#pop-t').textContent = popKey === 'body' ? '톱기사 본문' : '사이드 본문';
   panel.classList.add('editing'); edit.hidden = false; panel.scrollTop = 0;
   if (panel.getBoundingClientRect().top > innerHeight / 2) panel.scrollIntoView({ block: 'start' });   // 좁은 화면: 편집기가 지면 아래에 있음
-  showStats(); popTa.focus({ preventScroll: true }); popTa.setSelectionRange(0, 0); popTa.scrollTop = 0;
+  showStats(); popEd.focus({ preventScroll: true }); popEd.scrollTop = 0;
+  const r = document.createRange(); r.setStart(popEd.firstChild, 0); r.collapse(true); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
 }
-function closePop() { if (edit.hidden) return; edit.hidden = true; panel.classList.remove('editing'); popKey = null; delete popTa.dataset.k; }
+function closePop() { if (edit.hidden) return; edit.hidden = true; panel.classList.remove('editing'); popKey = null; syncFields(); }
 $('#pop-x').onclick = closePop;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !edit.hidden) closePop(); });
-// 편집기의 본문 칸은 바로 고치지 않고 편집창을 띄움
-document.querySelectorAll('.panel textarea[data-k="body"],.panel textarea[data-k="side.body"]').forEach(t => {
-  t.readOnly = true; t.classList.add('opener');
-  t.addEventListener('mousedown', e => { e.preventDefault(); openPop(t.dataset.k); });
-  t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPop(t.dataset.k); } });
+popEd.addEventListener('input', () => {
+  if (!popKey) return;
+  // 곧은 따옴표는 커서가 있는 글자 덩어리에서 바로 둥근 따옴표로 (글자 수가 같아 커서 그대로)
+  const sel = getSelection(), n = sel.anchorNode;
+  if (!composing && n && n.nodeType === 3 && /['"]/.test(n.data)) { const o = sel.anchorOffset; n.data = sq(n.data); sel.collapse(n, Math.min(o, n.data.length)); }
+  if (!popEd.firstChild) edFill('');
+  set(popKey, edText()); syncFields(); schedule();
 });
-// 본문 칸: 문단 사이를 빈 줄로 보여 주고, Enter는 빈 줄 하나(문단 바꿈)로
-function paraView(t) { return (t || '').split(/\n+/).map(x => x.trim()).filter(Boolean).join('\n\n'); }
-popTa.addEventListener('beforeinput', e => {   // 한글 조합 중 Enter도 여기로 옴
-  if (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') return;
+popEd.addEventListener('compositionend', () => popEd.dispatchEvent(new Event('input')));
+popEd.addEventListener('paste', e => {   // 붙여 넣기는 글자만, 줄마다 문단으로
   e.preventDefault();
-  const v = popTa.value, a = popTa.selectionStart, b = popTa.selectionEnd;
-  const before = v.slice(0, a).replace(/[ \t]*\n*$/, ''), after = v.slice(b).replace(/^[ \t]*\n*/, '');
-  popTa.value = before + '\n\n' + after;
-  const p = before.length + 2; popTa.setSelectionRange(p, p);
-  popTa.dispatchEvent(new Event('input', { bubbles: true }));
+  const lines = (e.clipboardData.getData('text/plain') || '').split(/\r?\n/).map(t => t.trim()).filter(Boolean);
+  lines.forEach((t, i) => { if (i) document.execCommand('insertParagraph'); document.execCommand('insertText', false, t); });
+});
+// 편집기의 본문 칸: 미리보기 7줄, 누르면 편집창
+document.querySelectorAll('.bodyprev').forEach(d => {
+  d.addEventListener('click', () => openPop(d.dataset.open));
+  d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPop(d.dataset.open); } });
 });
 page.addEventListener('click', e => {
   const f = e.target.closest('.flow'); if (f) { openPop(f.dataset.f); return; }
