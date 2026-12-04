@@ -139,8 +139,9 @@ span[contenteditable]:empty{display:inline-block;min-width:5mm;background:rgba(1
 #pop-ed p{margin:0 0 1em}
 .f:has(.bodyprev)>span{align-self:start;padding-top:4px}
 .bodyprev{position:relative;cursor:pointer;background:var(--field);padding:4px 7px}
-.bodyprev .txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;white-space:pre-line;line-height:1.45}
-.bodyprev:hover::after,.bodyprev:focus-visible::after{content:"클릭해서 수정하기";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.5);color:#fff;font-weight:700;font-size:13px}
+.bodyprev .txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;white-space:pre-line;line-height:1.45;color:var(--mute);opacity:.7}
+.bodyprev .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;padding:5px 12px;background:var(--panel);border-color:var(--mute);pointer-events:none}
+.bodyprev:hover .btn,.bodyprev:focus-visible .btn{background:var(--crim);border-color:var(--crim);color:#fff}
 [contenteditable]:hover{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.4mm}
 #page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.6mm}
 .over-x{outline:.5mm solid var(--warn)!important;outline-offset:.6mm}
@@ -199,7 +200,7 @@ body.clear #page{background:transparent;box-shadow:none}
         <div class="f only-one"><span>제목</span><input data-k="top" aria-label="제목"></div>
         <div class="f only-two"><span>제목</span><div class="stack"><input data-k="top2.0" aria-label="제목 1행" placeholder="1행"><input data-k="top2.1" aria-label="제목 2행" placeholder="2행"></div></div>
         <div class="f"><span>부제</span><div class="stack"><input data-k="sub.0" aria-label="부제 1행" placeholder="1행"><input data-k="sub.1" aria-label="부제 2행" placeholder="2행"><input data-k="sub.2" aria-label="부제 3행" placeholder="3행"></div></div>
-        <div class="f"><span>본문</span><div class="bodyprev" data-open="body" tabindex="0" role="button" aria-label="톱기사 본문 수정하기"><div class="txt"></div></div></div>
+        <div class="f"><span>본문</span><div class="bodyprev" data-open="body" tabindex="0" role="button" aria-label="톱기사 본문 수정하기"><div class="txt"></div><span class="btn" aria-hidden="true">클릭해서 수정하기</span></div></div>
         <div class="statrow"><span class="stat" id="st-main"></span></div>
         <p class="hint ind">줄 앞에 #을 붙이면 부제로 표시됩니다.</p>
         <div class="f"><span>기자 이름</span><input data-k="by.n" aria-label="기자 이름"></div>
@@ -223,7 +224,7 @@ body.clear #page{background:transparent;box-shadow:none}
         <div class="f only-s5"><span>제목</span><div class="stack"><input data-k="side.t.0" aria-label="제목 1행" placeholder="1행"><input data-k="side.t.1" aria-label="제목 2행" placeholder="2행"></div></div>
         <div class="f only-s1"><span>제목</span><input data-k="side.one" aria-label="제목"></div>
         <div class="f only-two"><span>부제</span><div class="stack"><input data-k="side.sub.0" aria-label="부제 1행" placeholder="1행"><input data-k="side.sub.1" aria-label="부제 2행" placeholder="2행"><input data-k="side.sub.2" aria-label="부제 3행" placeholder="3행"></div></div>
-        <div class="f"><span>본문</span><div class="bodyprev" data-open="side.body" tabindex="0" role="button" aria-label="사이드 본문 수정하기"><div class="txt"></div></div></div>
+        <div class="f"><span>본문</span><div class="bodyprev" data-open="side.body" tabindex="0" role="button" aria-label="사이드 본문 수정하기"><div class="txt"></div><span class="btn" aria-hidden="true">클릭해서 수정하기</span></div></div>
         <div class="statrow"><span class="stat" id="st-side"></span></div>
         <div class="f"><span>기자 이름</span><input data-k="side.by.n" aria-label="기자 이름"></div>
         <div class="f"><span>이메일</span><div class="em"><input data-k="side.by.e" aria-label="이메일 아이디"><span>@</span></div></div>
@@ -262,8 +263,8 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612041350"></script>
+<script src="assets.js?v=202612041400"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612041350"></script>
+<script src="app.js?v=202612041400"></script>
 </body>
 </html>
