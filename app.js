@@ -850,7 +850,7 @@ async function capture(clear) {
   } finally { document.body.classList.remove('exp', 'clear'); }
 }
 async function busy(btn, fn) { btn.disabled = true; const t = btn.textContent; btn.textContent = '만드는 중…'; try { await fn(); } catch (e) { console.error(e); toast('내보내기에 실패했습니다'); } finally { btn.disabled = false; btn.textContent = t; } }
-const savePNG = e => busy(e.currentTarget, async () => { const c = await capture(true); const b = await new Promise(r => c.toBlob(r, 'image/png')); await save(fname('png'), b); });
+const savePNG = e => busy(e.currentTarget, async () => { const c = await capture(false); const b = await new Promise(r => c.toBlob(r, 'image/png')); await save(fname('png'), b); });
 $('#b-png').onclick = savePNG;
 $('#m-save').onclick = savePNG;   // 모바일 위 바의 '내보내기'
 let framed = true; try { framed = window.self !== window.top; } catch (e) {}
@@ -865,7 +865,7 @@ $('#c-yes').onclick = () => { cf.hidden = true; S = clone(SAMPLE); closePop(); s
 
 /* ---------- 편집기 폭 조절 ---------- */
 const appEl = document.querySelector('.app'), split = $('#split');
-function setPW(w) { w = Math.round(Math.max(260, Math.min(innerWidth * 0.6, w))); appEl.style.setProperty('--pw', w + 'px'); try { localStorage.setItem('kf-pw', w); } catch (e) {} }
+function setPW(w) { w = Math.round(Math.max(300, Math.min(innerWidth * 0.6, w))); appEl.style.setProperty('--pw', w + 'px'); try { localStorage.setItem('kf-pw', w); } catch (e) {} }
 try { const w = +localStorage.getItem('kf-pw'); if (w) setPW(w); } catch (e) {}
 split.addEventListener('pointerdown', e => {
   e.preventDefault(); split.setPointerCapture(e.pointerId); split.classList.add('on');
@@ -874,7 +874,7 @@ split.addEventListener('pointerdown', e => {
   split.addEventListener('pointermove', mv); split.addEventListener('pointerup', up);
 });
 split.addEventListener('keydown', e => {
-  const cur = parseFloat(getComputedStyle(appEl).getPropertyValue('--pw')) || 320;
+  const cur = parseFloat(getComputedStyle(appEl).getPropertyValue('--pw')) || 360;
   if (e.key === 'ArrowLeft') { setPW(cur + 16); e.preventDefault(); }
   if (e.key === 'ArrowRight') { setPW(cur - 16); e.preventDefault(); }
 });
