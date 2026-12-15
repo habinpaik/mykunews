@@ -10,7 +10,7 @@ const SHEET = { x: 0, y: 0, w: 323, h: 470 };
 const KICK = '오늘 제120회 학위수여식';
 const DATE = '2027-02-25', NO = '〈호 외〉';   // 호수 대신 호외
 const P1_SAMPLE = 'sample/grad_photo.jpg?v=202612152004';            // 톱 사진 칸 예시 사진(직접 그린 그림)
-const AD_HOUSE = 'ad/kunews_ad.jpg?v=202612160210';                  // 고대신문 기본 광고 이미지(data URL 또는 파일 경로)
+const AD_HOUSE = 'ad/kunews_ad.jpg?v=202612160213';                  // 고대신문 기본 광고 이미지(data URL 또는 파일 경로)
 const NAV_S = ['보도', '특집', '대학', '사회', '문화', '사람들'], NAV_P = ['2', '5', '8', '14', '17', '20'];   // 섹션·면 고정
 const CHEER = '제120회 졸업을 축하합니다!';
 
