@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>고대신문 1면 편집기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -19,13 +19,12 @@ LAYOUT: 왼쪽 지면(화면 맞춤), 오른쪽 380px 패널. 900px 아래에서
 @font-face{font-family:CNm;src:url(fonts/ChosunNm.woff2) format("woff2");font-display:block}
 @font-face{font-family:PR;font-weight:400;src:url(fonts/Pretendard-Regular.woff2) format("woff2");font-display:block}
 @font-face{font-family:PR;font-weight:600;src:url(fonts/Pretendard-SemiBold.woff2) format("woff2");font-display:block}
-:root{color-scheme:light dark;--desk:light-dark(#d6d6d3,#26272a);--panel:light-dark(#ffffff,#18191b);--ink:light-dark(#1d1d1f,#ececec);--mute:light-dark(#6b6b70,#9a9aa0);--line:light-dark(#2b2b2d,#cfcfcf);--track:light-dark(#cfcfcf,#555);--field:light-dark(#f6f6f4,#222327);--crim:#ff205c;--warn:#ff205c;--ok:light-dark(#2f6b3a,#7fc28a)}
+:root{color-scheme:light dark;--desk:light-dark(#d6d6d3,#26272a);--panel:light-dark(#ffffff,#18191b);--ink:light-dark(#1d1d1f,#ececec);--mute:light-dark(#6b6b70,#9a9aa0);--line:light-dark(#2b2b2d,#cfcfcf);--track:light-dark(#cfcfcf,#555);--field:light-dark(#f6f6f4,#222327);--crim:#8b0029;--warn:#8b0029;--ok:light-dark(#2f6b3a,#7fc28a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body,.app{touch-action:pan-x pan-y}   /* 브라우저의 화면 확대(두 손가락) 막기: 지면 확대는 뷰어 안에서 app.js가 처리 */
 html,body{height:100%}
 body{margin:0;background:var(--desk);color:var(--ink);font:12px/1.45 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 1px var(--pw,320px);height:100vh;height:100dvh}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 1px var(--pw,320px);height:100vh}
 .divider{position:relative;z-index:7;cursor:col-resize;background:var(--line);touch-action:none}
 .divider::before{content:"";position:absolute;top:0;bottom:0;left:-5px;right:-5px}
 .divider:hover,.divider.on,.divider:focus-visible{background:var(--crim);outline:none}
@@ -44,14 +43,14 @@ body{margin:0;background:var(--desk);color:var(--ink);font:12px/1.45 "Noto Sans 
 .bar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 12px}
 .bar h1{font-size:14px;margin:0 0 8px;font-weight:700}
 .lays{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.lays button{font:500 12px/1.45 "Noto Sans KR",sans-serif;padding:2px 6px 4px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:0;cursor:pointer}
-.lays button[aria-pressed=true],.lays button:focus-visible{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
+.lays button{font:500 12px/1.2 "Noto Sans KR",sans-serif;padding:4px 2px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:0;cursor:pointer}
+.lays button[aria-pressed=true]{background:var(--crim);border-color:var(--crim);color:#fff}
 .lays svg{display:block;margin:0 auto 2px;width:16px;height:23px}
 details{border-bottom:1px solid var(--line)}
 summary{list-style:none;cursor:pointer;padding:8px 12px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"";flex:none;width:10px;height:6px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.75.75 5 5.25 9.25.75' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M.75.75 5 5.25 9.25.75' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;transition:transform .15s}
-details[open] summary::after{transform:rotate(180deg)}
+summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+details[open] summary::after{transform:rotate(225deg)}
 .sec{padding:0 12px 10px;display:grid;gap:6px}
 label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
 input,textarea,select{font:12px/1.45 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--field);border:0;border-radius:0;padding:4px 7px;width:100%}
@@ -82,10 +81,9 @@ label.v{display:grid;gap:2px}
 .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink)}
 .chk input{width:14px;height:14px}
 .btns{display:flex;flex-wrap:wrap;gap:4px}
-.btn{font:500 12px/1.45 "Noto Sans KR",sans-serif;padding:2px 6px 4px;border-radius:0;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.btn{font:500 12px/1.45 "Noto Sans KR",sans-serif;padding:3px 8px;border-radius:0;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--crim);border-color:var(--crim);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
-.btn:focus-visible,.zoombar button:focus-visible{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
 .zoombar{position:fixed;left:12px;bottom:12px;z-index:6;display:flex;background:var(--panel);border:1px solid var(--line)}
 .zoombar button{font:500 12px/1 "Noto Sans KR",sans-serif;color:var(--ink);background:none;border:0;border-right:1px solid var(--line);padding:6px 10px;cursor:pointer;min-width:30px}
 .zoombar button:last-child{border-right:0}
@@ -95,7 +93,7 @@ label.v{display:grid;gap:2px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--mute)}
 .only-grad,.no-grad,.only-two,.only-one,.only-s5,.only-s1{display:none!important}
 body[data-l=grad] .only-grad,body:not([data-l=grad]) .no-grad{display:grid!important}
-body[data-l=two] .only-two,body:not([data-l=two]) .only-one,body[data-l=r2] .only-s5,body[data-l=r3] .only-s5,body[data-l=b3] .only-s5,body[data-l=two] .only-s1{display:grid!important}
+body[data-l=two] .only-two,body:not([data-l=two]) .only-one,body[data-l=r2] .only-s5,body[data-l=r3] .only-s5,body[data-l=b3] .only-s1,body[data-l=two] .only-s1{display:grid!important}
 body:not([data-l=grad]) details.no-grad,body[data-l=grad] details.only-grad{display:block!important}
 
 /* ===== 지면 ===== */
@@ -128,99 +126,34 @@ body:not([data-l=grad]) details.no-grad,body[data-l=grad] details.only-grad{disp
 .hit{cursor:text}
 [contenteditable]{outline:none;cursor:text}
 [contenteditable]:focus{background:rgba(0,154,205,.12);outline:.4mm solid rgba(0,154,205,.6)!important;outline-offset:.4mm}
-span[contenteditable]:empty{display:inline-block;min-width:5mm;background:rgba(255,32,92,.08)}
-.panel.editing>:not(#edit){display:none!important}
-#edit{display:flex;flex-direction:column;gap:10px;height:100%;min-height:60vh;box-sizing:border-box;padding:12px}
-#edit[hidden]{display:none}
-#edit header{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
-#edit header .stat{margin-left:auto}
-#edit header .stat[hidden]+.x{margin-left:auto}
-#pop-t{flex:1}
-#edit .x{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;width:26px;height:26px;padding:0;cursor:pointer}
-#pop-ed{flex:1;min-height:200px;overflow-y:auto;background:var(--field);padding:6px 8px;font:12px/1.6 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);white-space:pre-wrap;word-break:break-all}
-#pop-ed:focus,#pop-ed:hover{outline:2px solid var(--crim)!important;outline-offset:1px!important;background:var(--field)!important}
-#pop-ed p{margin:0 0 1em}
-.f:has(.bodyprev)>span{align-self:start;padding-top:4px}
-body[data-edit=body] #sheet .flow[data-f=body],body[data-edit=sbody] #sheet .flow[data-f=sbody]{background:rgba(0,154,205,.12);outline:.4mm solid rgba(0,154,205,.6)!important;outline-offset:.4mm}
-body[data-edit=body] #sheet .flow[data-f=body]::after,body[data-edit=sbody] #sheet .flow[data-f=sbody]::after{content:"편집창에서 수정";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;padding:1mm 2.2mm 1.6mm;background:#fff;color:rgb(0,120,165);font:700 3.6mm/1.2 "Noto Sans KR",sans-serif;letter-spacing:-.02em;z-index:2}
-body.exp #sheet .flow{background:none!important}
-body.exp #sheet .flow::after{display:none!important}
-.bodyprev{position:relative;cursor:pointer;background:var(--field);padding:4px 7px}
-.bodyprev .txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;white-space:pre-line;line-height:1.45;color:var(--mute);opacity:.7}
-.bodyprev .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none}
-.bodyprev:focus-visible .btn{background:var(--crim);border-color:var(--crim);color:#fff}
+span[contenteditable]:empty{display:inline-block;min-width:5mm;background:rgba(139,0,41,.08)}
+#pop{position:fixed;z-index:15;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:0;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:8px;display:grid;gap:6px}
+#pop[hidden]{display:none}
+#pop header{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+#pop header .stat{margin-left:auto}
+#pop textarea{min-height:260px}
+#pop .x{border:0;background:none;color:var(--mute);font-size:18px;line-height:1;width:24px;height:24px;padding:0;cursor:pointer}
+[contenteditable]:hover{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.4mm}
+#page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(139,0,41,.35);outline-offset:.6mm}
 .over-x{outline:.5mm solid var(--warn)!important;outline-offset:.6mm}
-.overb{position:absolute;transform:translate(-100%,-100%);background:var(--warn);color:#fff;font:700 3.2mm/1 "Noto Sans KR",sans-serif;padding:.8mm 1.4mm 1.1mm;white-space:nowrap;z-index:4;pointer-events:none}
-body.exp .overb{display:none}
 .mark{position:absolute;width:3.2mm;height:3.2mm;background:var(--warn);color:#fff;font:700 3mm/3.2mm sans-serif;text-align:center}
-/* 마우스가 있는 기기에서만 호버 (터치 기기는 누른 뒤에도 호버 색이 남아 있음) */
-@media (hover:hover){
-.lays button:hover{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
-.btn:hover:not(:disabled),.zoombar button:hover{background:var(--crim);border-color:var(--crim);color:#fff;outline:none}
-.bodyprev:hover .btn{background:var(--crim);border-color:var(--crim);color:#fff}
-[contenteditable]:hover{outline:.4mm solid rgba(255,32,92,.35);outline-offset:.4mm}
-#page:has(.flow[data-f=body]:hover) .flow[data-f=body],#page:has(.flow[data-f=sbody]:hover) .flow[data-f=sbody]{outline:.4mm solid rgba(255,32,92,.35);outline-offset:.6mm}
-.ph.house:hover::after{content:"클릭해서 광고 바꾸기";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:600 6mm "Noto Sans KR",sans-serif}
-.ph.vacant:hover::after{content:"클릭해서 사진 바꾸기";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:600 6mm "Noto Sans KR",sans-serif}
-}
 body.exp .hit:hover,body.exp .over-x,body.exp .flow{outline:none!important}
 body.exp [contenteditable]{background:none!important;box-shadow:none!important;outline:none!important}
 body.exp .mark,body.exp .ph .empty{display:none}
 body.exp .ph:not(.has){background:transparent}
 .ph.house{cursor:pointer}
-body.exp .ph.vacant::after{display:none}
+.ph.house:hover::after{content:"클릭해서 광고 바꾸기";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:600 6mm "Noto Sans KR",sans-serif}
 body.exp .ph.house::after{display:none}
 body.clear #page{background:transparent;box-shadow:none}
 
-/* 모바일 전용 요소는 넓은 화면에서 숨김 */
-.mbar,.mtabs,.m-lay,.mdone{display:none}
 @media (max-width:600px){
-  /* 화면 = 위 바 + 지면 뷰어 + (꺼낸 섹션) + 아래 탭. 페이지 전체는 스크롤하지 않음 */
-  html,body{height:100%;overflow:hidden}
-  .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
-  .mbar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
-  .mbar b{font-size:15px;white-space:nowrap}
-  .mbar .btns{margin:0;flex-wrap:nowrap}
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;height:auto}
   .divider{display:none}
-  .desk{flex:1 1 auto;min-height:0;height:auto;padding:12px;overflow:auto;touch-action:pan-x pan-y}   /* 확대는 뷰어 안에서만 (두 손가락은 app.js) */
-  .desk .zoombar{position:fixed;bottom:auto;width:max-content;height:auto;margin:0;z-index:6}   /* 위치는 app.js가 뷰어 왼쪽 아래 모서리에 맞춤 */
-  .panel{display:none;flex:none;height:min(36dvh,300px);overflow-y:auto;border-left:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
-  body.m-open .panel{display:block}
-  .panel .bar{display:none}
-  html body .app .panel>details:not(.m-cur),html body .app .panel>.reset,html body .app .panel>.foot{display:none!important}
-  html body .app .panel>details.m-cur{display:block!important;border-bottom:0}
-  .panel>details.m-cur>summary{position:sticky;top:0;z-index:3;background:var(--panel)}
-  .panel>details.m-cur>summary::after{transform:none!important}   /* 피시와 같은 화살표, 아래를 가리킴 = 누르면 내려감 */
-  .m-lay .foot{display:block}
-  .mtabs{display:flex;flex:none;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  .mtabs button{flex:1 1 0;min-width:0;min-height:42px;padding:0 2px;border:0;background:none;color:var(--ink);font:500 12px/1.2 "Noto Sans KR",sans-serif;position:relative;cursor:pointer;white-space:nowrap}
-  .mtabs button[aria-pressed=true]{background:var(--crim);color:#fff}
-  .mtabs button.over::after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
-  .mtabs button[aria-pressed=true].over::after{background:#fff}
-  .btn{padding:5px 9px 7px}   /* 피시(2·6·4)보다 3px씩만 크게: 글자 둘레 여백이 사방 약 9px */
-  body.m-typing .mbar,body.m-typing .mtabs{display:none}   /* 입력 중: 지면을 최대한 보이게 */
-  body.m-typing .panel{height:auto;max-height:45%}
-  body.m-typing .panel.editing{height:50%;max-height:none}
-  body.m-typing .panel>details.m-cur>summary{display:none}
-  html body.m-typing .app .panel>details.m-cur .sec>:not(.m-row){display:none!important}   /* 레이아웃별로 보이는 줄(.only-*)은 !important라 이것도 !important */
-  body.m-typing .panel>details.m-cur .sec{padding-top:10px}
-  .panel{position:relative}
-  .mdone{width:40px;height:36px;padding:0;border:0;background:var(--crim);color:#fff;cursor:pointer;place-items:center}
-  .mdone svg{width:18px;height:18px;display:block}
-  body.m-typing .mdone{display:grid}
-  body.m-typing .zoombar{display:none}
-  body.m-typing .f.m-row{grid-template-columns:64px minmax(0,1fr) auto}
-  .f.m-row>#m-done{align-self:start}
-  .panel.editing #m-done{display:none!important}
-  #edit header .mdone{margin-left:auto}
-  #edit header .stat:not([hidden])+.mdone{margin-left:6px}
-  input,textarea,select,#pop-ed{font-size:16px}
-  #sheet .m-hl{background:rgba(0,154,205,.12);outline:.4mm solid rgba(0,154,205,.6);outline-offset:.4mm}
+  .desk{height:auto;padding:12px}
+  .panel{border-left:0;border-top:1px solid var(--line)}
 }
 @media print{
-  .overb{display:none!important}
-  #sheet .flow::after{display:none!important}
-  #sheet .flow{background:none!important}
   html,body{background:#fff;overflow:visible;height:auto}
   .panel,.toast,.mark,.zoombar,.divider,.modal{display:none!important}
   .app{display:block;height:auto}.desk{padding:0;overflow:visible}
@@ -234,7 +167,6 @@ body.clear #page{background:transparent;box-shadow:none}
 </head>
 <body data-l="r3">
 <div class="app">
-  <div class="mbar"><b>고대신문 1면 편집기</b><div class="btns"><button class="btn" type="button" id="m-save">PNG 저장</button><button class="btn" type="button" id="m-reset">초기화하기</button></div></div>
   <main class="desk" id="desk" aria-label="1면 미리보기">
     <div class="loading" id="loading">글꼴 불러오는 중…</div>
     <div class="wrap" id="wrap"><div id="page"></div></div>
@@ -242,13 +174,10 @@ body.clear #page{background:transparent;box-shadow:none}
   </main>
   <div class="divider" id="split" role="separator" aria-orientation="vertical" aria-label="편집기 폭 조절" tabindex="0"></div>
   <aside class="panel" aria-label="편집 패널">
-    <button class="mdone" id="m-done" type="button" aria-label="입력 마치기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div id="edit" hidden role="region" aria-label="본문 편집"><header><span id="pop-t">본문</span><span class="stat" id="pop-st" hidden></span><button class="mdone" id="pop-done" type="button" aria-label="입력 마치기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="x" id="pop-x" type="button" aria-label="편집기로 돌아가기" title="편집기로 돌아가기 (Esc)">×</button></header><p class="hint">줄 앞에 #을 붙이면 부제로 표시됩니다.</p><div id="pop-ed" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true"></div></div>
     <div class="bar">
       <h1>고대신문 1면 편집기</h1>
       <div class="lays" id="lays" role="group" aria-label="레이아웃"></div>
     </div>
-    <details class="m-lay" open><summary>레이아웃</summary><div class="sec" id="m-lays"></div></details>
 
     <details class="no-grad" open>
       <summary>면안내</summary>
@@ -256,13 +185,14 @@ body.clear #page{background:transparent;box-shadow:none}
     </details>
 
     <details open>
-      <summary>톱기사</summary>
+      <summary>탑기사</summary>
       <div class="sec">
         <div class="f only-one"><span>제목</span><input data-k="top" aria-label="제목"></div>
         <div class="f only-two"><span>제목</span><div class="stack"><input data-k="top2.0" aria-label="제목 1행" placeholder="1행"><input data-k="top2.1" aria-label="제목 2행" placeholder="2행"></div></div>
         <div class="f"><span>부제</span><div class="stack"><input data-k="sub.0" aria-label="부제 1행" placeholder="1행"><input data-k="sub.1" aria-label="부제 2행" placeholder="2행"><input data-k="sub.2" aria-label="부제 3행" placeholder="3행"></div></div>
-        <div class="f"><span>본문</span><div class="bodyprev" data-open="body" tabindex="0" role="button" aria-label="톱기사 본문 수정하기"><div class="txt"></div><span class="btn" aria-hidden="true">수정하기</span></div></div>
+        <div class="f"><span>본문</span><textarea data-k="body" aria-label="본문"></textarea></div>
         <div class="statrow"><span class="stat" id="st-main"></span></div>
+        <p class="hint ind">줄 앞에 #을 붙이면 부제로 표시됩니다.</p>
         <div class="f"><span>기자 이름</span><input data-k="by.n" aria-label="기자 이름"></div>
         <div class="f"><span>이메일</span><div class="em"><input data-k="by.e" aria-label="이메일 아이디"><span>@</span></div></div>
       </div>
@@ -279,12 +209,12 @@ body.clear #page{background:transparent;box-shadow:none}
     </details>
 
     <details class="no-grad" open>
-      <summary>사이드</summary>
+      <summary>사이드 기사</summary>
       <div class="sec">
         <div class="f only-s5"><span>제목</span><div class="stack"><input data-k="side.t.0" aria-label="제목 1행" placeholder="1행"><input data-k="side.t.1" aria-label="제목 2행" placeholder="2행"></div></div>
         <div class="f only-s1"><span>제목</span><input data-k="side.one" aria-label="제목"></div>
         <div class="f only-two"><span>부제</span><div class="stack"><input data-k="side.sub.0" aria-label="부제 1행" placeholder="1행"><input data-k="side.sub.1" aria-label="부제 2행" placeholder="2행"><input data-k="side.sub.2" aria-label="부제 3행" placeholder="3행"></div></div>
-        <div class="f"><span>본문</span><div class="bodyprev" data-open="side.body" tabindex="0" role="button" aria-label="사이드 본문 수정하기"><div class="txt"></div><span class="btn" aria-hidden="true">수정하기</span></div></div>
+        <div class="f"><span>본문</span><textarea data-k="side.body" aria-label="본문"></textarea></div>
         <div class="statrow"><span class="stat" id="st-side"></span></div>
         <div class="f"><span>기자 이름</span><input data-k="side.by.n" aria-label="기자 이름"></div>
         <div class="f"><span>이메일</span><div class="em"><input data-k="side.by.e" aria-label="이메일 아이디"><span>@</span></div></div>
@@ -303,7 +233,7 @@ body.clear #page{background:transparent;box-shadow:none}
       <summary>내보내기</summary>
       <div class="sec">
         <div class="btns">
-          <button class="btn" id="b-png">PNG</button>
+          <button class="btn pri" id="b-png">PNG</button>
           <button class="btn" id="b-print" hidden>PDF</button>
         </div>
         <p class="hint" id="exp-hint">해상도: 약 240dpi</p>
@@ -313,7 +243,6 @@ body.clear #page{background:transparent;box-shadow:none}
     <div class="sec reset"><div class="btns"><button class="btn" id="b-reset">초기화하기</button></div></div>
     <div class="foot"><p>작업 내용은 이 브라우저에만 저장되며 서버로 전송되지 않습니다.</p></div>
   </aside>
-  <nav class="mtabs" id="mtabs" aria-label="편집 섹션"></nav>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="cf-t">
@@ -324,8 +253,9 @@ body.clear #page{background:transparent;box-shadow:none}
   </div>
 </div>
 <input type="file" accept="image/*" id="imgpick" hidden>
-<script src="assets.js?v=202612042010"></script>
+<div id="pop" hidden role="dialog" aria-label="본문 편집"><header><span id="pop-t">본문</span><span class="stat" id="pop-st"></span><button class="x" id="pop-x" aria-label="닫기">×</button></header><textarea id="pop-ta"></textarea><p class="hint">줄 앞에 #을 붙이면 부제로 표시됩니다.</p></div>
+<script src="assets.js?v=202612151801"></script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
-<script src="app.js?v=202612042010"></script>
+<script src="app.js?v=202612151801"></script>
 </body>
 </html>
